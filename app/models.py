@@ -1,0 +1,28 @@
+from pydantic import BaseModel, Field
+
+
+class SalaryRange(BaseModel):
+    min: int | None = None
+    max: int | None = None
+
+
+class ParsedJob(BaseModel):
+    """The fields Claude extracts from a job post. No raw_text."""
+
+    title: str
+    company: str
+    location: str | None = None
+    remote: bool = False
+    must_haves: list[str] = Field(default_factory=list)
+    nice_to_haves: list[str] = Field(default_factory=list)
+    salary: SalaryRange | None = None
+
+
+class ParseRequest(BaseModel):
+    text: str = Field(min_length=1)
+
+
+class JobPost(ParsedJob):
+    """A parsed job plus the original text, which our code attaches."""
+
+    raw_text: str
