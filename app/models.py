@@ -26,3 +26,42 @@ class JobPost(ParsedJob):
     """A parsed job plus the original text, which our code attaches."""
 
     raw_text: str
+
+
+class SavedJob(JobPost):
+    """A job as stored in the database, with its id and save time."""
+
+    id: int
+    created_at: str
+
+
+class Bullet(BaseModel):
+    """One resume bullet from your master profile."""
+
+    id: str
+    text: str
+    tags: list[str] = Field(default_factory=list)
+
+
+class Role(BaseModel):
+    """One job you've held, with its resume bullets."""
+
+    company: str
+    title: str
+    start: str
+    end: str | None = None
+    bullets: list[Bullet] = Field(default_factory=list)
+
+
+class Skill(BaseModel):
+    """A skill you really have, whether or not a bullet mentions it."""
+
+    name: str
+    category: str | None = None
+
+
+class Profile(BaseModel):
+    """Your master profile: the only source of facts about you."""
+
+    roles: list[Role] = Field(default_factory=list)
+    skills: list[Skill] = Field(default_factory=list)
