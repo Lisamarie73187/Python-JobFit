@@ -1,4 +1,14 @@
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints
+
+# A job post longer than this is rejected, so one request can't run up a big bill.
+MAX_POST_CHARS = 50_000
+
+PostText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_POST_CHARS),
+]
 
 
 class SalaryRange(BaseModel):
@@ -19,7 +29,7 @@ class ParsedJob(BaseModel):
 
 
 class ParseRequest(BaseModel):
-    text: str = Field(min_length=1)
+    text: PostText
 
 
 class JobPost(ParsedJob):
@@ -32,6 +42,18 @@ class SavedJob(JobPost):
     """A job as stored in the database, with its id and save time."""
 
     id: int
+    created_at: str
+
+
+class JobSummary(BaseModel):
+    """A saved job without its (long) raw_text, for list views."""
+
+    id: int
+    title: str
+    company: str
+    location: str | None = None
+    remote: bool = False
+    salary: SalaryRange | None = None
     created_at: str
 
 

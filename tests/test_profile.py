@@ -1,31 +1,6 @@
 import pytest
 
-from app.services.profile import all_tags, load_profile
-
-PROFILE_YAML = """\
-roles:
-  - company: Test Co
-    title: Engineer
-    start: "2022-01"
-    end: null
-    bullets:
-      - id: test-1
-        text: Built a React dashboard.
-        tags: [React]
-      - id: test-2
-        text: Wrote tests for the React dashboard.
-        tags: [React, testing]
-skills:
-  - name: React
-    category: frontend
-"""
-
-
-@pytest.fixture
-def profile_path(tmp_path):
-    path = tmp_path / "profile.yaml"
-    path.write_text(PROFILE_YAML)
-    return path
+from app.services.profile import ProfileError, all_tags, load_profile
 
 
 def test_load_profile(profile_path):
@@ -41,3 +16,16 @@ def test_all_tags_are_unique_and_sorted(profile_path):
     profile = load_profile(profile_path)
 
     assert all_tags(profile) == ["React", "testing"]
+
+
+def test_missing_profile_gives_a_readable_error(tmp_path):
+    with pytest.raises(ProfileError, match="profile.example.yaml"):
+        load_profile(tmp_path / "nope.yaml")
+
+
+def test_invalid_profile_gives_a_readable_error(tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("roles:\n  - company: Acme\n")  # missing title and start
+
+    with pytest.raises(ProfileError, match="wrong shape"):
+        load_profile(bad)

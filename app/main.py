@@ -1,36 +1,41 @@
-from fastapi import FastAPI, HTTPException
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
-from app.models import JobPost, ParseRequest, Profile
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.routers import jobs, parse, profile
 from app.services.llm import LLMError
-from app.services.parse import parse_job
-from app.services.profile import all_tags, load_profile
+from app.services.profile import ProfileError
+from app.services.storage import init_db
 
-app = FastAPI()
+logging.basicConfig(level=logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+app.include_router(parse.router)
+app.include_router(jobs.router)
+app.include_router(profile.router)
+
+
+@app.exception_handler(LLMError)
+async def llm_error_handler(_request: Request, exc: LLMError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+
+@app.exception_handler(ProfileError)
+async def profile_error_handler(_request: Request, exc: ProfileError) -> JSONResponse:
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
-
-
-@app.post("/jobs/validate")
-def validate_job(job: JobPost):
-    return job
-
-
-@app.post("/parse", response_model=JobPost)
-def parse(request: ParseRequest):
-    try:
-        return parse_job(request.text)
-    except LLMError as e:
-        raise HTTPException(status_code=502, detail=str(e))
-
-
-@app.get("/profile", response_model=Profile)
-def get_profile():
-    return load_profile()
-
-
-@app.get("/profile/skills", response_model=list[str])
-def get_profile_skills():
-    return all_tags(load_profile())

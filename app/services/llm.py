@@ -1,16 +1,16 @@
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import TypeVar
+from typing import Any
 
 import anthropic
-from dotenv import load_dotenv
 from pydantic import BaseModel
 
-load_dotenv()
+from app import config
+
+logger = logging.getLogger(__name__)
 
 client = anthropic.Anthropic()
-
-T = TypeVar("T", bound=BaseModel)
 
 
 class LLMError(Exception):
@@ -32,39 +32,40 @@ def _llm_errors() -> Iterator[None]:
         raise LLMError(f"API error {e.status_code}: {e.message}") from e
 
 
-def _print_usage(response) -> None:
-    print(
-        f"tokens: {response.usage.input_tokens} in, "
-        f"{response.usage.output_tokens} out"
+def _log_usage(response: Any) -> None:
+    logger.info(
+        "tokens: %s in, %s out",
+        response.usage.input_tokens,
+        response.usage.output_tokens,
     )
 
 
 def complete(system: str, user: str) -> str:
     with _llm_errors():
         response = client.messages.create(
-            model="claude-haiku-5-5",
+            model=config.MODEL,
             max_tokens=1024,
             system=system,
             messages=[{"role": "user", "content": user}],
         )
-    _print_usage(response)
+    _log_usage(response)
     for block in response.content:
         if block.type == "text":
             return block.text
     return ""
 
 
-def complete_structured(system: str, user: str, output_model: type[T]) -> T:
+def complete_structured[T: BaseModel](system: str, user: str, output_model: type[T]) -> T:
     """Ask Claude for a reply shaped like output_model and return it validated."""
     with _llm_errors():
         response = client.messages.parse(
-            model="claude-haiku-5-5",
+            model=config.MODEL,
             max_tokens=2048,
             system=system,
             messages=[{"role": "user", "content": user}],
             output_format=output_model,
         )
-    _print_usage(response)
+    _log_usage(response)
     if response.parsed_output is None:
         raise LLMError(f"No structured output (stop reason: {response.stop_reason}).")
     return response.parsed_output

@@ -1,11 +1,11 @@
 import json
 import sqlite3
-from datetime import datetime, timezone
+from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
-from app.models import JobPost, SalaryRange, SavedJob
-
-DB_PATH = Path(__file__).parent.parent.parent / "data" / "jobfit.db"
+from app import config
+from app.models import JobPost, JobSummary, SalaryRange, SavedJob
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -23,7 +23,6 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 """
 
-
 INSERT_JOB = """
 INSERT INTO jobs (
     title, company, location, remote, must_haves, nice_to_haves,
@@ -31,14 +30,34 @@ INSERT INTO jobs (
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
+SELECT_SUMMARY_COLUMNS = "id, title, company, location, remote, salary_min, salary_max, created_at"
 
-def get_connection(path: Path = DB_PATH) -> sqlite3.Connection:
-    """Open the database, creating the file and the table if needed."""
-    path.parent.mkdir(exist_ok=True)
+
+def init_db(path: Path | None = None) -> None:
+    """Create the database file and the jobs table if they don't exist yet."""
+    path = path or config.DB_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
+    try:
+        conn.executescript(SCHEMA)
+    finally:
+        conn.close()
+
+
+def get_connection(path: Path | None = None) -> sqlite3.Connection:
+    """Open the database. Call init_db() once first so the table exists."""
+    conn = sqlite3.connect(path or config.DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.executescript(SCHEMA)
     return conn
+
+
+def get_db() -> Iterator[sqlite3.Connection]:
+    """FastAPI dependency: one connection per request, closed afterward."""
+    conn = get_connection()
+    try:
+        yield conn
+    finally:
+        conn.close()
 
 
 def save_job(conn: sqlite3.Connection, job: JobPost) -> int:
@@ -53,17 +72,22 @@ def save_job(conn: sqlite3.Connection, job: JobPost) -> int:
         job.salary.min if job.salary else None,
         job.salary.max if job.salary else None,
         job.raw_text,
-        datetime.now(timezone.utc).isoformat(),
+        datetime.now(UTC).isoformat(),
     )
     cursor = conn.execute(INSERT_JOB, values)
     conn.commit()
+    if cursor.lastrowid is None:
+        raise RuntimeError("Insert did not return a row id")
     return cursor.lastrowid
 
 
+def _salary_from_row(row: sqlite3.Row) -> SalaryRange | None:
+    if row["salary_min"] is None and row["salary_max"] is None:
+        return None
+    return SalaryRange(min=row["salary_min"], max=row["salary_max"])
+
+
 def _row_to_job(row: sqlite3.Row) -> SavedJob:
-    salary = None
-    if row["salary_min"] is not None or row["salary_max"] is not None:
-        salary = SalaryRange(min=row["salary_min"], max=row["salary_max"])
     return SavedJob(
         id=row["id"],
         title=row["title"],
@@ -72,8 +96,20 @@ def _row_to_job(row: sqlite3.Row) -> SavedJob:
         remote=bool(row["remote"]),
         must_haves=json.loads(row["must_haves"]),
         nice_to_haves=json.loads(row["nice_to_haves"]),
-        salary=salary,
+        salary=_salary_from_row(row),
         raw_text=row["raw_text"],
+        created_at=row["created_at"],
+    )
+
+
+def _row_to_summary(row: sqlite3.Row) -> JobSummary:
+    return JobSummary(
+        id=row["id"],
+        title=row["title"],
+        company=row["company"],
+        location=row["location"],
+        remote=bool(row["remote"]),
+        salary=_salary_from_row(row),
         created_at=row["created_at"],
     )
 
@@ -84,7 +120,7 @@ def get_job(conn: sqlite3.Connection, job_id: int) -> SavedJob | None:
     return _row_to_job(row) if row else None
 
 
-def list_jobs(conn: sqlite3.Connection) -> list[SavedJob]:
-    """Return every saved job, newest first."""
-    rows = conn.execute("SELECT * FROM jobs ORDER BY id DESC").fetchall()
-    return [_row_to_job(row) for row in rows]
+def list_jobs(conn: sqlite3.Connection) -> list[JobSummary]:
+    """Return a summary of every saved job, newest first."""
+    rows = conn.execute(f"SELECT {SELECT_SUMMARY_COLUMNS} FROM jobs ORDER BY id DESC").fetchall()
+    return [_row_to_summary(row) for row in rows]

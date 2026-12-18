@@ -1,0 +1,24 @@
+# EXAMPLE. Copy this file to data/profile.yaml and replace it with your real experience.
+# data/profile.yaml is gitignored, so your real history never gets committed.
+#
+# Every bullet needs a unique id that never changes once you use it.
+# Tags use the same labels as the job parser ("React", "web performance").
+
+roles:
+  - company: Example Corp
+    title: Frontend Engineer
+    start: "2021-03"
+    end: null            # null means you still work here
+    bullets:
+      - id: example-1
+        text: Cut page load time by 40% by splitting the React bundle.
+        tags: [React, web performance]
+      - id: example-2
+        text: Wrote Playwright tests that caught regressions before release.
+        tags: [Playwright, testing]
+
+skills:
+  - name: React
+    category: frontend
+  - name: Playwright
+    category: testing
