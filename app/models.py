@@ -87,3 +87,18 @@ class Profile(BaseModel):
 
     roles: list[Role] = Field(default_factory=list)
     skills: list[Skill] = Field(default_factory=list)
+
+
+class Suggestion(BaseModel):
+    """One tailored rewrite of a profile bullet."""
+
+    source_id: str  # id of the Bullet this came from
+    original: str
+    suggested: str
+    reason: str
+
+
+class TailorResult(BaseModel):
+    """What Claude returns from one tailor call."""
+
+    suggestions: list[Suggestion]
