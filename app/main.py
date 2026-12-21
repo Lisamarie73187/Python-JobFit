@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.routers import jobs, parse, profile
+from app.routers import jobs, parse, profile, tailor
 from app.services.llm import LLMError
 from app.services.profile import ProfileError
 from app.services.storage import init_db
@@ -24,6 +24,7 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(parse.router)
 app.include_router(jobs.router)
 app.include_router(profile.router)
+app.include_router(tailor.router)
 
 
 @app.exception_handler(LLMError)

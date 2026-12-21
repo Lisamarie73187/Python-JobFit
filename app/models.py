@@ -102,3 +102,9 @@ class TailorResult(BaseModel):
     """What Claude returns from one tailor call."""
 
     suggestions: list[Suggestion]
+
+
+class TailorRequest(BaseModel):
+    """Body of POST /tailor."""
+
+    job_id: int = Field(gt=0)
