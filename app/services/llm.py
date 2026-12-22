@@ -10,7 +10,7 @@ from app import config
 
 logger = logging.getLogger(__name__)
 
-client = anthropic.Anthropic()
+client = anthropic.Anthropic(timeout=30.0, max_retries=1)
 
 
 class LLMError(Exception):
@@ -26,6 +26,8 @@ def _llm_errors() -> Iterator[None]:
         raise LLMError("Invalid API key. Check ANTHROPIC_API_KEY in .env.") from e
     except anthropic.RateLimitError as e:
         raise LLMError("Rate limited by the API. Try again in a moment.") from e
+    except anthropic.APITimeoutError as e:
+        raise LLMError("The API took too long to respond. Try again.") from e
     except anthropic.APIConnectionError as e:
         raise LLMError("Could not reach the API. Check your internet connection.") from e
     except anthropic.APIStatusError as e:
