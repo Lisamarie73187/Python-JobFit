@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -98,10 +98,29 @@ class Suggestion(BaseModel):
     reason: str
 
 
+class DiffSegment(BaseModel):
+    """A run of words and what happened to it between original and suggested."""
+
+    op: Literal["keep", "remove", "add"]
+    text: str
+
+
+class DiffedSuggestion(Suggestion):
+    """A Suggestion plus the word-level diff our own code computed."""
+
+    diff: list[DiffSegment]
+
+
 class TailorResult(BaseModel):
     """What Claude returns from one tailor call."""
 
     suggestions: list[Suggestion]
+
+
+class DiffedTailorResult(BaseModel):
+    """What POST /tailor returns: Claude's suggestions plus our computed diffs."""
+
+    suggestions: list[DiffedSuggestion]
 
 
 class TailorRequest(BaseModel):
