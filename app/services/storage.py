@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS jobs (
     raw_text TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS tailor_cache (
+    key TEXT PRIMARY KEY,
+    result TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 """
 
 INSERT_JOB = """

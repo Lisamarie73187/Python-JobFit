@@ -14,4 +14,4 @@ def tailor(request: TailorRequest, conn: DbConn):
     job = get_job(conn, request.job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    return tailor_job(job, load_profile())
+    return tailor_job(job, load_profile(), conn)

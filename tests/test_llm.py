@@ -2,6 +2,7 @@ import anthropic
 import httpx
 import pytest
 
+from app import config
 from app.models import ParsedJob
 from app.services import llm
 
@@ -23,3 +24,9 @@ def test_sdk_errors_become_readable_llm_errors(monkeypatch, error, message):
 
     with pytest.raises(llm.LLMError, match=message):
         llm.complete_structured("system", "user", ParsedJob)
+
+
+def test_cost_usd_uses_the_configured_prices():
+    assert llm.cost_usd(1_000_000, 0) == pytest.approx(config.INPUT_USD_PER_MTOK)
+    assert llm.cost_usd(0, 1_000_000) == pytest.approx(config.OUTPUT_USD_PER_MTOK)
+    assert llm.cost_usd(0, 0) == 0

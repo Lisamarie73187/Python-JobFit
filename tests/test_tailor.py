@@ -49,3 +49,67 @@ def test_tailor_unknown_job_is_404(client, profile_path, monkeypatch):
 
 def test_tailor_rejects_invalid_job_id(client):
     assert client.post("/tailor", json={"job_id": 0}).status_code == 422
+
+
+def test_tailor_returns_diff_against_the_real_bullet_text(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+
+    def fake_claude(system, user, output_model):
+        return TailorResult(
+            suggestions=[
+                Suggestion(
+                    source_id="test-1",
+                    original="Claude's own (wrong) copy",
+                    suggested="Built a React customer dashboard.",
+                    reason="r",
+                )
+            ]
+        )
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fake_claude)
+
+    response = client.post("/tailor", json={"job_id": saved_job(conn, ["React"])})
+
+    item = response.json()["suggestions"][0]
+    assert item["original"] == "Built a React dashboard."
+    assert [(d["op"], d["text"]) for d in item["diff"]] == [
+        ("keep", "Built a React"),
+        ("add", "customer"),
+        ("keep", "dashboard."),
+    ]
+
+
+def counting_claude(monkeypatch):
+    """Replace Claude with a fake that returns a made-up id too, and counts its calls."""
+    calls = []
+
+    def fake_claude(system, user, output_model):
+        calls.append(user)
+        return TailorResult(suggestions=[sug("test-1"), sug("made-up")])
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fake_claude)
+    return calls
+
+
+def test_repeat_request_is_served_from_the_cache(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+    calls = counting_claude(monkeypatch)
+    job_id = saved_job(conn, ["React"])
+
+    first = client.post("/tailor", json={"job_id": job_id})
+    second = client.post("/tailor", json={"job_id": job_id})
+
+    assert len(calls) == 1
+    assert second.json() == first.json()
+    # The source check still runs on a cache hit, so the made-up id is dropped both times.
+    assert [s["source_id"] for s in second.json()["suggestions"]] == ["test-1"]
+
+
+def test_different_requirements_are_not_a_cache_hit(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+    calls = counting_claude(monkeypatch)
+
+    client.post("/tailor", json={"job_id": saved_job(conn, ["React"])})
+    client.post("/tailor", json={"job_id": saved_job(conn, ["testing"])})
+
+    assert len(calls) == 2

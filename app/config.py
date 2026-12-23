@@ -15,3 +15,7 @@ PROFILE_PATH = ROOT / "data" / "profile.yaml"
 PROMPTS_DIR = APP_DIR / "prompts"
 
 MODEL = "claude-haiku-5-5"
+
+# Dollars per million tokens for MODEL (prompts up to 100K tokens). Update these if MODEL changes.
+INPUT_USD_PER_MTOK = 0.10
+OUTPUT_USD_PER_MTOK = 0.50

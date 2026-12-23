@@ -34,11 +34,20 @@ def _llm_errors() -> Iterator[None]:
         raise LLMError(f"API error {e.status_code}: {e.message}") from e
 
 
+def cost_usd(input_tokens: int, output_tokens: int) -> float:
+    """What one call cost, from the per-million-token prices in config."""
+    return (
+        input_tokens * config.INPUT_USD_PER_MTOK + output_tokens * config.OUTPUT_USD_PER_MTOK
+    ) / 1_000_000
+
+
 def _log_usage(response: Any) -> None:
+    usage = response.usage
     logger.info(
-        "tokens: %s in, %s out",
-        response.usage.input_tokens,
-        response.usage.output_tokens,
+        "tokens: %s in, %s out, about $%.5f",
+        usage.input_tokens,
+        usage.output_tokens,
+        cost_usd(usage.input_tokens, usage.output_tokens),
     )
 
 

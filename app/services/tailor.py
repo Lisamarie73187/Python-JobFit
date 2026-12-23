@@ -1,3 +1,6 @@
+import logging
+import sqlite3
+
 from app import config
 from app.models import (
     Bullet,
@@ -8,10 +11,13 @@ from app.models import (
     Suggestion,
     TailorResult,
 )
+from app.services.cache import get_cached, make_cache_key, put_cached
 from app.services.checker import drop_unknown_sources
 from app.services.diff import make_diff
 from app.services.llm import complete_structured
 from app.services.retrieval import select_bullets
+
+logger = logging.getLogger(__name__)
 
 
 def load_tailor_prompt() -> str:
@@ -24,9 +30,19 @@ def build_user_message(job: SavedJob, bullets: list[Bullet]) -> str:
     return f"Job requirements: {requirements}\n\nBullets:\n" + "\n".join(lines)
 
 
-def tailor_bullets(job: SavedJob, bullets: list[Bullet]) -> TailorResult:
-    """Ask Claude to rewrite the given bullets for this job."""
-    return complete_structured(load_tailor_prompt(), build_user_message(job, bullets), TailorResult)
+def tailor_bullets(job: SavedJob, bullets: list[Bullet], conn: sqlite3.Connection) -> TailorResult:
+    """Get Claude's rewrites for these bullets, from the cache when the input is unchanged."""
+    system = load_tailor_prompt()
+    user = build_user_message(job, bullets)
+    key = make_cache_key(system, user, config.MODEL)
+    cached = get_cached(conn, key)
+    if cached is not None:
+        logger.info("tailor cache hit %s", key[:8])
+        return cached
+    logger.info("tailor cache miss %s", key[:8])
+    result = complete_structured(system, user, TailorResult)
+    put_cached(conn, key, result)
+    return result
 
 
 def add_diffs(suggestions: list[Suggestion], bullets: list[Bullet]) -> list[DiffedSuggestion]:
@@ -47,11 +63,11 @@ def add_diffs(suggestions: list[Suggestion], bullets: list[Bullet]) -> list[Diff
     return diffed
 
 
-def tailor_job(job: SavedJob, profile: Profile) -> DiffedTailorResult:
+def tailor_job(job: SavedJob, profile: Profile, conn: sqlite3.Connection) -> DiffedTailorResult:
     """Pick the best bullets, tailor them, drop unverifiable results, and attach diffs."""
     bullets = select_bullets(job, profile)
     if not bullets:
         return DiffedTailorResult(suggestions=[])
-    result = tailor_bullets(job, bullets)
+    result = tailor_bullets(job, bullets, conn)
     kept = drop_unknown_sources(result.suggestions, bullets)
     return DiffedTailorResult(suggestions=add_diffs(kept, bullets))
