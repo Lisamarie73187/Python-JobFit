@@ -12,7 +12,7 @@ from app.models import (
     TailorResult,
 )
 from app.services.cache import get_cached, make_cache_key, put_cached
-from app.services.checker import drop_unknown_sources
+from app.services.checker import check, drop_unknown_sources
 from app.services.diff import make_diff
 from app.services.llm import complete_structured
 from app.services.retrieval import select_bullets
@@ -45,8 +45,10 @@ def tailor_bullets(job: SavedJob, bullets: list[Bullet], conn: sqlite3.Connectio
     return result
 
 
-def add_diffs(suggestions: list[Suggestion], bullets: list[Bullet]) -> list[DiffedSuggestion]:
-    """Attach a word-level diff to each suggestion, computed against the real bullet text."""
+def add_diffs(
+    suggestions: list[Suggestion], bullets: list[Bullet], job: SavedJob, profile: Profile
+) -> list[DiffedSuggestion]:
+    """Attach a diff and rule flags to each suggestion, computed against the real bullet text."""
     text_by_id = {b.id: b.text for b in bullets}
     diffed = []
     for s in suggestions:
@@ -58,16 +60,17 @@ def add_diffs(suggestions: list[Suggestion], bullets: list[Bullet]) -> list[Diff
                 suggested=s.suggested,
                 reason=s.reason,
                 diff=make_diff(original, s.suggested),
+                flags=check(original, s.suggested, job, profile),
             )
         )
     return diffed
 
 
 def tailor_job(job: SavedJob, profile: Profile, conn: sqlite3.Connection) -> DiffedTailorResult:
-    """Pick the best bullets, tailor them, drop unverifiable results, and attach diffs."""
+    """Pick the best bullets, tailor them, drop unverifiable results, attach diffs and flags."""
     bullets = select_bullets(job, profile)
     if not bullets:
         return DiffedTailorResult(suggestions=[])
     result = tailor_bullets(job, bullets, conn)
     kept = drop_unknown_sources(result.suggestions, bullets)
-    return DiffedTailorResult(suggestions=add_diffs(kept, bullets))
+    return DiffedTailorResult(suggestions=add_diffs(kept, bullets, job, profile))

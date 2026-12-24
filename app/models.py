@@ -105,10 +105,18 @@ class DiffSegment(BaseModel):
     text: str
 
 
+class Flag(BaseModel):
+    """Something in a rewrite that the original bullet does not support."""
+
+    kind: Literal["new_number", "unknown_skill", "borrowed_skill"]
+    text: str  # the offending text, e.g. "90" or "GraphQL"
+
+
 class DiffedSuggestion(Suggestion):
-    """A Suggestion plus the word-level diff our own code computed."""
+    """A Suggestion plus the word-level diff and rule flags our own code computed."""
 
     diff: list[DiffSegment]
+    flags: list[Flag] = Field(default_factory=list)
 
 
 class TailorResult(BaseModel):

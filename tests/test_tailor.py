@@ -113,3 +113,37 @@ def test_different_requirements_are_not_a_cache_hit(client, conn, profile_path, 
     client.post("/tailor", json={"job_id": saved_job(conn, ["testing"])})
 
     assert len(calls) == 2
+
+
+def test_tailor_flags_invented_numbers_and_skills(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+
+    def fake_claude(system, user, output_model):
+        return TailorResult(
+            suggestions=[
+                Suggestion(
+                    source_id="test-1",
+                    original="o",
+                    suggested="Built a React GraphQL dashboard for 90 users.",
+                    reason="r",
+                ),
+                Suggestion(
+                    source_id="test-2",
+                    original="o",
+                    suggested="Tested the React dashboard.",
+                    reason="r",
+                ),
+            ]
+        )
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fake_claude)
+
+    job_id = saved_job(conn, ["React", "GraphQL"])
+    response = client.post("/tailor", json={"job_id": job_id})
+
+    by_id = {s["source_id"]: s for s in response.json()["suggestions"]}
+    assert [(f["kind"], f["text"]) for f in by_id["test-1"]["flags"]] == [
+        ("new_number", "90"),
+        ("unknown_skill", "GraphQL"),
+    ]
+    assert by_id["test-2"]["flags"] == []
