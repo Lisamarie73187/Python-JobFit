@@ -1,6 +1,6 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 # A job post longer than this is rejected, so one request can't run up a big bill.
 MAX_POST_CHARS = 50_000
@@ -110,6 +110,21 @@ class Flag(BaseModel):
 
     kind: Literal["new_number", "unknown_skill", "borrowed_skill"]
     text: str  # the offending text, e.g. "90" or "GraphQL"
+
+
+class JudgeVerdict(BaseModel):
+    """What the judge returns for one rewrite. Both fields are required, so gaps raise an error."""
+
+    supported: bool
+    unsupported_claims: list[str]  # phrases copied from the rewrite
+
+    @model_validator(mode="after")
+    def fields_must_agree(self) -> Self:
+        if self.supported and self.unsupported_claims:
+            raise ValueError("supported is true, but unsupported_claims is not empty")
+        if not self.supported and not self.unsupported_claims:
+            raise ValueError("supported is false, but unsupported_claims is empty")
+        return self
 
 
 class DiffedSuggestion(Suggestion):
