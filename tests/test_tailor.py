@@ -1,6 +1,14 @@
+import pytest
+
 from app import config
-from app.models import JobPost, Suggestion, TailorResult
+from app.models import Flag, JobPost, Suggestion, TailorResult
 from app.services.storage import save_job
+
+
+@pytest.fixture(autouse=True)
+def judge_finds_nothing(monkeypatch):
+    """By default the fake judge approves every rewrite."""
+    monkeypatch.setattr("app.services.tailor.judge_all", lambda pairs: [[] for _ in pairs])
 
 
 def sug(source_id: str) -> Suggestion:
@@ -147,3 +155,33 @@ def test_tailor_flags_invented_numbers_and_skills(client, conn, profile_path, mo
         ("unknown_skill", "GraphQL"),
     ]
     assert by_id["test-2"]["flags"] == []
+
+
+def test_tailor_adds_judge_flags_after_rule_flags(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+    rewrite = "Led 90 people building a React dashboard."
+    judged = []
+
+    def fake_claude(system, user, output_model):
+        return TailorResult(
+            suggestions=[
+                Suggestion(source_id="test-1", original="o", suggested=rewrite, reason="r")
+            ]
+        )
+
+    def fake_judge_all(pairs):
+        judged.extend(pairs)
+        return [[Flag(kind="unsupported_claim", text="Led")]]
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fake_claude)
+    monkeypatch.setattr("app.services.tailor.judge_all", fake_judge_all)
+
+    response = client.post("/tailor", json={"job_id": saved_job(conn, ["React"])})
+
+    flags = response.json()["suggestions"][0]["flags"]
+    assert [(f["kind"], f["text"]) for f in flags] == [
+        ("new_number", "90"),
+        ("unsupported_claim", "Led"),
+    ]
+    # The judge must see the real bullet from the profile, not Claude's copy of it.
+    assert judged == [("Built a React dashboard.", rewrite)]
