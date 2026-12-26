@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from typing import Any
 
 import anthropic
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app import config
 
@@ -32,6 +32,8 @@ def _llm_errors() -> Iterator[None]:
         raise LLMError("Could not reach the API. Check your internet connection.") from e
     except anthropic.APIStatusError as e:
         raise LLMError(f"API error {e.status_code}: {e.message}") from e
+    except ValidationError as e:
+        raise LLMError("Claude's reply did not match the expected format. Try again.") from e
 
 
 def cost_usd(input_tokens: int, output_tokens: int) -> float:
