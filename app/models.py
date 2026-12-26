@@ -108,8 +108,9 @@ class DiffSegment(BaseModel):
 class Flag(BaseModel):
     """Something in a rewrite that the original bullet does not support."""
 
-    kind: Literal["new_number", "unknown_skill", "borrowed_skill"]
-    text: str  # the offending text, e.g. "90" or "GraphQL"
+    kind: Literal["new_number", "unknown_skill", "borrowed_skill", "unsupported_claim"]
+    # the offending text, e.g. "90" or "GraphQL"; for unsupported_claim, the judge's phrase
+    text: str
 
 
 class JudgeVerdict(BaseModel):

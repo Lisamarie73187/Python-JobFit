@@ -2,3 +2,40 @@
 
 This is a learning project. I know TypeScript and React but I'm new to Python.
 Explain things and give hints instead of writing my code, unless I ask.
+
+## How we work
+- Follow the day-by-day plan in `docs/plan.md`. Don't jump ahead.
+- One small step at a time: explain the step, show the exact code and what each part does,
+  then wait for me to say "go ahead" before editing.
+- Compare Python ideas to TypeScript/JS when it helps.
+- Point out tradeoffs and weaknesses honestly.
+
+## Layout
+- `app/routers/`: thin FastAPI routes. Validate input, call a service, return. No logic or SQL.
+- `app/services/`: all real work. Only services touch the database, files or the Claude API.
+- `app/models.py`: every pydantic model.
+- `app/config.py`: paths, model name and prices. No hard-coded paths elsewhere.
+- `app/prompts/*.md`: prompt text lives here, not in Python strings.
+- `tests/test_<name>.py` mirrors `app/services/<name>.py`; shared fixtures in `tests/conftest.py`.
+
+## Patterns
+- `data/profile.yaml` is the only source of truth. AI output may reword bullets but never add
+  a skill, tool or number, and every suggestion keeps its `source_id`.
+- All Claude calls go through `app/services/llm.py`. Use structured outputs with a pydantic model.
+- Type hints on every function. Docstrings on public functions and models.
+- Plain `sqlite3`. Values always go in `?` placeholders, never into the SQL string.
+- `logging.getLogger(__name__)` in app code, not `print`.
+
+## Tests
+- Tests never call the real Claude API. Fake it with `monkeypatch`.
+- Tests must pass without `.env`, `data/profile.yaml` or `data/jobfit.db`.
+- Before calling a step done, run:
+  `uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest -q`
+
+## Safety
+- Never commit or print `.env`, `data/profile.yaml` or `data/jobfit.db`. The repo is public.
+- Ask before anything that makes a real Claude call (it costs money) or prints my real profile.
+
+## Git
+- Commit and push only when I ask. Commit messages start with the day, e.g. `Day 15: ...`.
+- Don't change `app/prompts/tailor.md` until the Day 17 evals.
