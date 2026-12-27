@@ -3,7 +3,7 @@ import httpx
 import pytest
 
 from app import config
-from app.models import ParsedJob
+from app.models import JudgeVerdict, ParsedJob
 from app.services import llm
 
 REQUEST = httpx.Request("POST", "https://example.com")
@@ -24,6 +24,16 @@ def test_sdk_errors_become_readable_llm_errors(monkeypatch, error, message):
 
     with pytest.raises(llm.LLMError, match=message):
         llm.complete_structured("system", "user", ParsedJob)
+
+
+def test_invalid_reply_becomes_a_readable_llm_error(monkeypatch):
+    def contradict(**kwargs):
+        return JudgeVerdict(supported=True, unsupported_claims=["Led development"])
+
+    monkeypatch.setattr(llm.client.messages, "parse", contradict)
+
+    with pytest.raises(llm.LLMError, match="expected format"):
+        llm.complete_structured("system", "user", JudgeVerdict)
 
 
 def test_cost_usd_uses_the_configured_prices():

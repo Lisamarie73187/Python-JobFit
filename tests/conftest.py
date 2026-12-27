@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services import llm
 from app.services.storage import get_connection, get_db, init_db
 
 PROFILE_YAML = """\
@@ -21,6 +22,16 @@ skills:
   - name: React
     category: frontend
 """
+
+
+@pytest.fixture(autouse=True)
+def no_real_claude_calls(monkeypatch):
+    """Fail any test that would send a real, paid request to Claude."""
+
+    def blocked(*args, **kwargs):
+        pytest.fail("This test tried to call the real Claude API. Fake it with monkeypatch.")
+
+    monkeypatch.setattr(llm.client, "request", blocked)
 
 
 @pytest.fixture

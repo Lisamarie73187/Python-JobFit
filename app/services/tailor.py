@@ -14,6 +14,7 @@ from app.models import (
 from app.services.cache import get_cached, make_cache_key, put_cached
 from app.services.checker import check, drop_unknown_sources
 from app.services.diff import make_diff
+from app.services.judge import judge_all
 from app.services.llm import complete_structured
 from app.services.retrieval import select_bullets
 
@@ -66,6 +67,15 @@ def add_diffs(
     return diffed
 
 
+def add_judge_flags(suggestions: list[DiffedSuggestion]) -> list[DiffedSuggestion]:
+    """Add the judge's flags after the rule flags already on each suggestion."""
+    claims = judge_all([(s.original, s.suggested) for s in suggestions])
+    return [
+        s.model_copy(update={"flags": s.flags + found})
+        for s, found in zip(suggestions, claims, strict=True)
+    ]
+
+
 def tailor_job(job: SavedJob, profile: Profile, conn: sqlite3.Connection) -> DiffedTailorResult:
     """Pick the best bullets, tailor them, drop unverifiable results, attach diffs and flags."""
     bullets = select_bullets(job, profile)
@@ -73,4 +83,5 @@ def tailor_job(job: SavedJob, profile: Profile, conn: sqlite3.Connection) -> Dif
         return DiffedTailorResult(suggestions=[])
     result = tailor_bullets(job, bullets, conn)
     kept = drop_unknown_sources(result.suggestions, bullets)
-    return DiffedTailorResult(suggestions=add_diffs(kept, bullets, job, profile))
+    diffed = add_diffs(kept, bullets, job, profile)
+    return DiffedTailorResult(suggestions=add_judge_flags(diffed))
