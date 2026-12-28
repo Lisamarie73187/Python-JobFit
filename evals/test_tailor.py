@@ -1,11 +1,10 @@
 """Eval: run the real tailor and judge on every saved job post.
 
-Run with: uv run pytest evals -s
+Run with: uv run pytest evals
 Costs money: one tailor call per job, plus one judge call per suggestion.
 Needs .env, data/profile.yaml and the parsed posts in evals/jobs/*.json.
 """
 
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -14,11 +13,10 @@ from app.models import DiffedTailorResult, ParsedJob, Profile, SavedJob
 from app.services.profile import load_profile
 from app.services.storage import get_connection, init_db
 from app.services.tailor import tailor_job
-from evals.scoring import score, summary_lines
 
 JOB_FILES = sorted((Path(__file__).parent / "jobs").glob("*.json"))
 
-# Filled in by each test, read by print_summary at the end.
+# Filled in by each test, read by pytest_terminal_summary in evals/conftest.py.
 RESULTS: dict[str, DiffedTailorResult] = {}
 
 
@@ -32,17 +30,6 @@ def load_job(path: Path) -> SavedJob:
 @pytest.fixture(scope="session")
 def profile() -> Profile:
     return load_profile()
-
-
-@pytest.fixture(scope="session", autouse=True)
-def print_summary(pytestconfig: pytest.Config) -> Iterator[None]:
-    """After every job has run, print the score table."""
-    yield
-    reporter = pytestconfig.pluginmanager.get_plugin("terminalreporter")
-    write = reporter.write_line if reporter else print  # the reporter shows output even without -s
-    write("")
-    for line in summary_lines({name: score(r.suggestions) for name, r in RESULTS.items()}):
-        write(line)
 
 
 @pytest.mark.parametrize("path", JOB_FILES, ids=lambda p: p.stem)

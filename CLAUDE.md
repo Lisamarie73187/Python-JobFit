@@ -29,7 +29,7 @@ Explain things and give hints instead of writing my code, unless I ask.
 ## Tests
 - Tests never call the real Claude API. Fake it with `monkeypatch`.
 - Evals in `evals/` are the one exception: they call the real API and cost money. Plain
-  `pytest` skips them; run them only on my Mac, when I ask, with `uv run pytest evals -s`.
+  `pytest` skips them; run them only on my Mac, when I ask, with `uv run pytest evals`.
 - Tests must pass without `.env`, `data/profile.yaml` or `data/jobfit.db`.
 - Before calling a step done, run:
   `uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest -q`

@@ -73,7 +73,9 @@ def complete_structured[T: BaseModel](system: str, user: str, output_model: type
     with _llm_errors():
         response = client.messages.parse(
             model=config.MODEL,
-            max_tokens=2048,
+            # A ceiling, not a charge. Haiku thinks before answering and thinking counts toward
+            # this limit, so 2048 cut off long replies (8 bullets) in the middle of the JSON.
+            max_tokens=8192,
             system=system,
             messages=[{"role": "user", "content": user}],
             output_format=output_model,
