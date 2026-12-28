@@ -4,6 +4,7 @@ import pytest
 
 from app.models import Flag, JudgeVerdict
 from app.services import judge as judge_service
+from app.services.llm import LLMError
 
 
 def test_unsupported_claims_become_flags(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -34,3 +35,19 @@ def test_judge_all_runs_together_and_keeps_order(monkeypatch: pytest.MonkeyPatch
     results = judge_service.judge_all([("a", "first"), ("b", "second")])
 
     assert [flags[0].text for flags in results] == ["first", "second"]
+
+
+def test_failed_judge_call_marks_only_that_rewrite_unverified(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_complete(system: str, user: str, output_model: type) -> JudgeVerdict:
+        if "broken" in user:
+            raise LLMError("Claude's reply did not match the expected format. Try again.")
+        return JudgeVerdict(supported=True, unsupported_claims=[])
+
+    monkeypatch.setattr(judge_service, "complete_structured", fake_complete)
+
+    results = judge_service.judge_all([("a", "fine rewrite"), ("b", "broken rewrite")])
+
+    assert results[0] == []
+    assert [f.kind for f in results[1]] == ["unverified"]

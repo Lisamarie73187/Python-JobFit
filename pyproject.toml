@@ -20,6 +20,7 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]  # evals/ make real, paid Claude calls: run them on purpose
 
 [tool.ruff]
 line-length = 100

@@ -1,8 +1,11 @@
 import asyncio
+import logging
 
 from app import config
 from app.models import Flag, JudgeVerdict
-from app.services.llm import complete_structured
+from app.services.llm import LLMError, complete_structured
+
+logger = logging.getLogger(__name__)
 
 
 def load_judge_prompt() -> str:
@@ -10,9 +13,17 @@ def load_judge_prompt() -> str:
 
 
 def judge(original: str, suggested: str) -> list[Flag]:
-    """Ask Claude which claims in the rewrite the original bullet does not support."""
+    """Ask Claude which claims in the rewrite the original bullet does not support.
+
+    If the call fails, return one "unverified" flag instead of raising, so one bad
+    reply doesn't throw away the other suggestions.
+    """
     user = f"Original: {original}\nRewrite: {suggested}"
-    verdict = complete_structured(load_judge_prompt(), user, JudgeVerdict)
+    try:
+        verdict = complete_structured(load_judge_prompt(), user, JudgeVerdict)
+    except LLMError as e:
+        logger.warning("judge failed, marking rewrite unverified: %s", e)
+        return [Flag(kind="unverified", text=f"The judge could not check this rewrite: {e}")]
     return [Flag(kind="unsupported_claim", text=claim) for claim in verdict.unsupported_claims]
 
 

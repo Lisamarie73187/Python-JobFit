@@ -28,12 +28,15 @@ Explain things and give hints instead of writing my code, unless I ask.
 
 ## Tests
 - Tests never call the real Claude API. Fake it with `monkeypatch`.
+- Evals in `evals/` are the one exception: they call the real API and cost money. Plain
+  `pytest` skips them; run them only on my Mac, when I ask, with `uv run pytest evals -s`.
 - Tests must pass without `.env`, `data/profile.yaml` or `data/jobfit.db`.
 - Before calling a step done, run:
   `uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest -q`
 
 ## Safety
-- Never commit or print `.env`, `data/profile.yaml` or `data/jobfit.db`. The repo is public.
+- Never commit or print `.env`, `data/profile.yaml`, `data/jobfit.db` or anything in
+  `evals/jobs/`. The repo is public.
 - Ask before anything that makes a real Claude call (it costs money) or prints my real profile.
 
 ## Git

@@ -4,3 +4,4 @@ __pycache__
 .vscode
 data/profile.yaml
 data/jobfit.db
+evals/jobs/
