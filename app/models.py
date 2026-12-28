@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 # A job post longer than this is rejected, so one request can't run up a big bill.
 MAX_POST_CHARS = 50_000
+SQLITE_MAX_INTEGER = 2**63 - 1
 
 PostText = Annotated[
     str,
@@ -65,6 +66,16 @@ class JobSummary(BaseModel):
     remote: bool = False
     salary: SalaryRange | None = None
     created_at: str
+
+
+JobSort = Literal["newest", "oldest"]
+
+
+class JobPage(BaseModel):
+    """One page of saved jobs, plus how many there are in total."""
+
+    items: list[JobSummary]
+    total: int
 
 
 class Bullet(BaseModel):
@@ -162,4 +173,4 @@ class DiffedTailorResult(BaseModel):
 class TailorRequest(BaseModel):
     """Body of POST /tailor."""
 
-    job_id: int = Field(gt=0)
+    job_id: int = Field(gt=0, le=SQLITE_MAX_INTEGER)

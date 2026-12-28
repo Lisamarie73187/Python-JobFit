@@ -10,7 +10,6 @@ export interface HeadingProps {
   level: HeadingLevel
 }
 
-/** A page or section title. The level picks both the HTML tag and the size. */
 export function Heading({ children, level }: HeadingProps) {
   const Tag = TAGS[level]
   return <Tag className={`heading heading--${level}`}>{children}</Tag>

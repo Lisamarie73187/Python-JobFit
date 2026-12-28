@@ -11,7 +11,6 @@ export interface VerticalContainerProps {
   justify?: Justify
 }
 
-/** Stacks its children top to bottom. */
 export function VerticalContainer({
   children,
   gap = 'md',

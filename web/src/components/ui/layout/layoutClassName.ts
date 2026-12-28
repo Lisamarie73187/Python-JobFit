@@ -8,7 +8,6 @@ export interface LayoutOptions {
   justify: Justify
 }
 
-/** The CSS classes from layout.css for a vertical or horizontal container. */
 export function layoutClassName(
   direction: 'vertical' | 'horizontal',
   { gap, padding, align, justify }: LayoutOptions,

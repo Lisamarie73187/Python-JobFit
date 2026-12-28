@@ -57,6 +57,7 @@ def test_tailor_unknown_job_is_404(client, profile_path, monkeypatch):
 
 def test_tailor_rejects_invalid_job_id(client):
     assert client.post("/tailor", json={"job_id": 0}).status_code == 422
+    assert client.post("/tailor", json={"job_id": 10**20}).status_code == 422
 
 
 def test_tailor_returns_diff_against_the_real_bullet_text(client, conn, profile_path, monkeypatch):

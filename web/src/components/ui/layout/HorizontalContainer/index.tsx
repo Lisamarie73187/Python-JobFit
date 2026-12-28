@@ -11,7 +11,6 @@ export interface HorizontalContainerProps {
   justify?: Justify
 }
 
-/** Lines its children up left to right, wrapping when there's no room. */
 export function HorizontalContainer({
   children,
   gap = 'md',

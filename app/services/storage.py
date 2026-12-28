@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app import config
-from app.models import JobPost, JobSummary, SalaryRange, SavedJob
+from app.models import JobPost, JobSort, JobSummary, SalaryRange, SavedJob
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -37,6 +37,10 @@ INSERT INTO jobs (
 """
 
 SELECT_SUMMARY_COLUMNS = "id, title, company, location, remote, salary_min, salary_max, created_at"
+
+# ORDER BY can't take a ? placeholder, so each allowed sort maps to fixed SQL text. User input
+# only ever picks a key from this map; it never reaches the SQL itself.
+ORDER_BY: dict[JobSort, str] = {"newest": "id DESC", "oldest": "id ASC"}
 
 
 def init_db(path: Path | None = None) -> None:
@@ -126,7 +130,16 @@ def get_job(conn: sqlite3.Connection, job_id: int) -> SavedJob | None:
     return _row_to_job(row) if row else None
 
 
-def list_jobs(conn: sqlite3.Connection) -> list[JobSummary]:
-    """Return a summary of every saved job, newest first."""
-    rows = conn.execute(f"SELECT {SELECT_SUMMARY_COLUMNS} FROM jobs ORDER BY id DESC").fetchall()
+def list_jobs(
+    conn: sqlite3.Connection, sort: JobSort = "newest", limit: int = 20, offset: int = 0
+) -> list[JobSummary]:
+    """Return one page of saved job summaries, in the given order."""
+    sql = f"SELECT {SELECT_SUMMARY_COLUMNS} FROM jobs ORDER BY {ORDER_BY[sort]} LIMIT ? OFFSET ?"
+    rows = conn.execute(sql, (limit, offset)).fetchall()
     return [_row_to_summary(row) for row in rows]
+
+
+def count_jobs(conn: sqlite3.Connection) -> int:
+    """How many jobs are saved in total."""
+    count: int = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+    return count

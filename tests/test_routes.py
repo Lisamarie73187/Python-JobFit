@@ -29,7 +29,7 @@ def test_parse_turns_a_claude_failure_into_502(client, monkeypatch):
 
     assert response.status_code == 502
     assert "Rate limited" in response.json()["detail"]
-    assert client.get("/jobs").json() == []  # nothing was saved
+    assert client.get("/jobs").json() == {"items": [], "total": 0}  # nothing was saved
 
 
 def test_parse_rejects_blank_and_oversized_text(client, monkeypatch):
@@ -44,11 +44,11 @@ def test_job_list_has_summaries_without_raw_text(client, monkeypatch):
     monkeypatch.setattr("app.routers.parse.parse_job", fake_parse)
     client.post("/parse", json={"text": "some job post"})
 
-    jobs = client.get("/jobs").json()
+    page = client.get("/jobs").json()
 
-    assert len(jobs) == 1
-    assert "raw_text" not in jobs[0]
-    assert jobs[0]["title"] == "Engineer"
+    assert page["total"] == 1
+    assert "raw_text" not in page["items"][0]
+    assert page["items"][0]["title"] == "Engineer"
 
 
 def test_unknown_job_is_404(client):
@@ -56,6 +56,11 @@ def test_unknown_job_is_404(client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Job not found"}
+
+
+def test_job_by_id_rejects_bad_ids(client):
+    assert client.get("/jobs/0").status_code == 422
+    assert client.get(f"/jobs/{10**20}").status_code == 422
 
 
 def test_profile_routes(client, profile_path, monkeypatch):
@@ -72,3 +77,26 @@ def test_missing_profile_is_a_readable_500(client, tmp_path, monkeypatch):
 
     assert response.status_code == 500
     assert "profile.example.yaml" in response.json()["detail"]
+
+
+def test_job_list_sorts_and_pages(client, monkeypatch):
+    monkeypatch.setattr("app.routers.parse.parse_job", fake_parse)
+    for _ in range(3):
+        client.post("/parse", json={"text": "some job post"})
+
+    newest = client.get("/jobs").json()
+    oldest = client.get("/jobs", params={"sort": "oldest"}).json()
+    second = client.get("/jobs", params={"limit": 1, "offset": 1}).json()
+
+    assert [j["id"] for j in newest["items"]] == [3, 2, 1]
+    assert [j["id"] for j in oldest["items"]] == [1, 2, 3]
+    assert [j["id"] for j in second["items"]] == [2]
+    assert second["total"] == 3  # the total counts every job, not just this page
+
+
+def test_job_list_rejects_bad_query_params(client):
+    assert client.get("/jobs", params={"sort": "fit"}).status_code == 422
+    assert client.get("/jobs", params={"limit": 0}).status_code == 422
+    assert client.get("/jobs", params={"limit": 101}).status_code == 422
+    assert client.get("/jobs", params={"offset": -1}).status_code == 422
+    assert client.get("/jobs", params={"offset": 10**20}).status_code == 422

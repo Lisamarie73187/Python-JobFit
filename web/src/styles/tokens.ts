@@ -1,5 +1,3 @@
-// Token names as TypeScript types, so primitives only accept values that exist in tokens.css.
-
 export type Space = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type FontSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 export type FontWeight = 'regular' | 'medium' | 'bold'

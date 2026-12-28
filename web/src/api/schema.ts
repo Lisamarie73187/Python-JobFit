@@ -28,7 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Jobs */
+        /**
+         * Jobs
+         * @description One page of saved jobs, plus how many there are in total.
+         */
         get: operations["jobs_jobs_get"];
         put?: never;
         post?: never;
@@ -45,7 +48,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Job By Id */
+        /**
+         * Job By Id
+         * @description One saved job with its full parsed details.
+         */
         get: operations["job_by_id_jobs__job_id__get"];
         put?: never;
         post?: never;
@@ -211,6 +217,16 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * JobPage
+         * @description One page of saved jobs, plus how many there are in total.
+         */
+        JobPage: {
+            /** Items */
+            items: components["schemas"]["JobSummary"][];
+            /** Total */
+            total: number;
         };
         /**
          * JobSummary
@@ -393,7 +409,11 @@ export interface operations {
     };
     jobs_jobs_get: {
         parameters: {
-            query?: never;
+            query?: {
+                sort?: "newest" | "oldest";
+                limit?: number;
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -406,7 +426,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobSummary"][];
+                    "application/json": components["schemas"]["JobPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

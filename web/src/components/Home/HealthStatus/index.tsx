@@ -1,7 +1,6 @@
 import { Badge, HorizontalContainer, Text } from '@/components/ui'
 import { useHealth } from './useHealth'
 
-/** Shows whether the FastAPI backend is reachable. */
 export function HealthStatus() {
   const health = useHealth()
 

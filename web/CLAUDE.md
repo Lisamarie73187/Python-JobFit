@@ -40,6 +40,15 @@ src/
 - `package.json` overrides openapi-typescript's TypeScript peer (it asks for 5, we use 6).
   Remove the override once openapi-typescript supports TypeScript 6.
 
+## Values that must match
+- The dev server runs on port 5180 (`vite.config.ts`, with `strictPort`). `CORS_ORIGINS` in
+  `app/config.py` allows only that origin.
+- The `@/` alias (meaning `src/`) is set in both `vite.config.ts` and `tsconfig.app.json`.
+- `MAX_POST_CHARS` in `components/Jobs/ParseJobForm/constants.ts` matches `app/models.py`. The
+  form counts like Python does: trimmed text, by code point (`codePointLength`), not `.length`.
+- `VITE_API_URL` in `web/.env.local` points the app at another API. Default:
+  `http://127.0.0.1:8000`.
+
 ## Styling
 - Every design value is a CSS custom property in `src/styles/tokens.css`: colors, spacing,
   font sizes and weights, radii, shadows.
@@ -96,6 +105,11 @@ Data flows one way: service → hook → component.
   prop drilling, use composition or context.
 - Avoid `if`/`else` chains, `switch` statements, and nested ternaries that map a value to a
   result. Use a typed object map instead.
+
+## Comments
+- No comments in `web/` code, JSDoc included. Use clear names instead.
+- Anything a reader must know that code can't say (a value that must match another file)
+  goes in this file, under "Values that must match".
 
 ## TypeScript
 - `strict` on. No `any`. Prefer `unknown` and narrow it.

@@ -72,18 +72,65 @@
           "jobs"
         ],
         "summary": "Jobs",
+        "description": "One page of saved jobs, plus how many there are in total.",
         "operationId": "jobs_jobs_get",
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "type": "string",
+              "default": "newest",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/JobSummary"
-                  },
-                  "type": "array",
-                  "title": "Response Jobs Jobs Get"
+                  "$ref": "#/components/schemas/JobPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -97,6 +144,7 @@
           "jobs"
         ],
         "summary": "Job By Id",
+        "description": "One saved job with its full parsed details.",
         "operationId": "job_by_id_jobs__job_id__get",
         "parameters": [
           {
@@ -105,6 +153,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
               "title": "Job Id"
             }
           }
@@ -482,6 +532,28 @@
         ],
         "title": "HealthResponse"
       },
+      "JobPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "JobPage",
+        "description": "One page of saved jobs, plus how many there are in total."
+      },
       "JobSummary": {
         "properties": {
           "id": {
@@ -746,6 +818,7 @@
         "properties": {
           "job_id": {
             "type": "integer",
+            "maximum": 9.223372036854776e+18,
             "exclusiveMinimum": 0.0,
             "title": "Job Id"
           }

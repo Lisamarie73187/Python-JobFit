@@ -1,5 +1,5 @@
 from app.models import JobPost, SalaryRange
-from app.services.storage import get_job, list_jobs, save_job
+from app.services.storage import count_jobs, get_job, list_jobs, save_job
 
 
 def make_job(**overrides):
@@ -44,3 +44,18 @@ def test_list_is_newest_first_and_leaves_out_raw_text(conn):
 
     assert [j.id for j in jobs] == [second, first]
     assert not hasattr(jobs[0], "raw_text")
+
+
+def test_list_sorts_oldest_first_and_pages(conn):
+    ids = [save_job(conn, make_job(title=f"Job {n}")) for n in range(5)]
+
+    assert [j.id for j in list_jobs(conn, sort="oldest")] == ids
+    assert [j.id for j in list_jobs(conn, sort="oldest", limit=2, offset=2)] == ids[2:4]
+    assert [j.id for j in list_jobs(conn, limit=2)] == ids[::-1][:2]
+
+
+def test_count_jobs(conn):
+    assert count_jobs(conn) == 0
+    save_job(conn, make_job())
+    save_job(conn, make_job())
+    assert count_jobs(conn) == 2

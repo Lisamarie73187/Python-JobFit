@@ -1,7 +1,6 @@
 import { Heading, Text, VerticalContainer } from '@/components/ui'
 import { HealthStatus } from './HealthStatus'
 
-/** The landing screen. For now: the app name and whether the API is up. */
 export function Home() {
   return (
     <VerticalContainer gap="md" padding="xl">

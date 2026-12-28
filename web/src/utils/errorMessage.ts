@@ -1,6 +1,9 @@
-/** A readable message for anything a failed API call can throw. */
-export function errorMessage(error: unknown): string {
-  // fetch throws a TypeError when it can't reach the server at all.
+import { ApiError } from './apiError'
+
+export type StatusMessages = Partial<Record<number, string>>
+
+export function errorMessage(error: unknown, byStatus: StatusMessages = {}): string {
+  if (error instanceof ApiError) return byStatus[error.status] ?? error.message
   if (error instanceof TypeError) return "Couldn't reach the API. Is the server running?"
   if (error instanceof Error) return error.message
   return 'Something went wrong.'

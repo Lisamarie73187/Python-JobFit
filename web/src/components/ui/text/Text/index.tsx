@@ -10,7 +10,6 @@ export interface TextProps {
   tone?: TextTone
 }
 
-/** A paragraph of text, styled only through tokens. */
 export function Text({ children, size = 'md', weight = 'regular', tone = 'default' }: TextProps) {
   const className = classNames(
     'text',
