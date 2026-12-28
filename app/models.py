@@ -11,6 +11,16 @@ PostText = Annotated[
 ]
 
 
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+
+
+class ErrorResponse(BaseModel):
+    """The body FastAPI sends with an error status, like 404 or 502."""
+
+    detail: str
+
+
 class SalaryRange(BaseModel):
     min: int | None = None
     max: int | None = None

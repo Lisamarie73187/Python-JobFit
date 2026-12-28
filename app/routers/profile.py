@@ -1,9 +1,9 @@
 from fastapi import APIRouter
 
-from app.models import Profile
+from app.models import ErrorResponse, Profile
 from app.services.profile import all_tags, load_profile
 
-router = APIRouter()
+router = APIRouter(tags=["profile"], responses={500: {"model": ErrorResponse}})
 
 
 @router.get("/profile", response_model=Profile)

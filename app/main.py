@@ -3,8 +3,11 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app import config
+from app.models import HealthResponse
 from app.routers import jobs, parse, profile, tailor
 from app.services.llm import LLMError
 from app.services.profile import ProfileError
@@ -20,6 +23,15 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+
+# Browsers block a page on one origin (the React dev server) from reading responses from another
+# (this API) unless the API says that origin is allowed.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.CORS_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(parse.router)
 app.include_router(jobs.router)
@@ -37,6 +49,6 @@ async def profile_error_handler(_request: Request, exc: ProfileError) -> JSONRes
     return JSONResponse(status_code=500, content={"detail": str(exc)})
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+@app.get("/health", response_model=HealthResponse, tags=["health"])
+def health() -> HealthResponse:
+    return HealthResponse(status="ok")
