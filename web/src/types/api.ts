@@ -6,6 +6,7 @@ export type HealthResponse = Schemas['HealthResponse']
 export type JobPage = Schemas['JobPage']
 export type JobSummary = Schemas['JobSummary']
 export type SavedJob = Schemas['SavedJob']
+export type SalaryRange = Schemas['SalaryRange']
 
 export type JobListQuery = NonNullable<paths['/jobs']['get']['parameters']['query']>
 export type JobSort = NonNullable<JobListQuery['sort']>

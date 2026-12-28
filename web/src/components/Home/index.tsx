@@ -1,4 +1,5 @@
 import { Heading, Text, VerticalContainer } from '@/components/ui'
+import { Jobs } from '@/components/Jobs'
 import { HealthStatus } from './HealthStatus'
 
 export function Home() {
@@ -7,6 +8,7 @@ export function Home() {
       <Heading level={1}>JobFit</Heading>
       <Text tone="muted">Tailor your real resume bullets to each job, with nothing made up.</Text>
       <HealthStatus />
+      <Jobs />
     </VerticalContainer>
   )
 }

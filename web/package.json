@@ -11,6 +11,7 @@
     "gen:api": "uv run --directory .. python -m scripts.export_openapi && openapi-typescript openapi.json -o src/api/schema.ts"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.109.0",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

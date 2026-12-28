@@ -9,7 +9,8 @@ explain each step before editing.
 
 ```
 src/
-  api/                   generated schema.ts and the typed client. Never edit schema.ts by hand.
+  api/                   generated schema.ts, the typed client and the TanStack Query client.
+                         Never edit schema.ts by hand.
   pages/                 one file per screen. Only picks which component to render.
   components/
     ui/                  reusable primitives, exported from ui/index.ts
@@ -94,6 +95,14 @@ Data flows one way: service → hook → component.
 | Util | `utils/` | Pure functions for calculations and transforms. | Have side effects |
 | Component | `components/` | Renders what the hook returns. | Call `fetch` or the API client |
 
+- Server data goes through TanStack Query: `useQuery` to read, `useMutation` to change.
+  Query keys live in `hooks/queryKeys.ts`. After a change, invalidate the keys it affects
+  instead of passing refresh callbacks between components.
+- Hooks return our own `AsyncState` (built with `toAsyncState`), so components never import
+  TanStack Query.
+- Mutations never retry on their own (`retry: false` in `api/queryClient.ts`): a retried parse
+  or tailor is another paid Claude call.
+- Render loading and error with `AsyncFallback`. Each feature writes its own empty state.
 - One concern per hook. Return an object, not a tuple, when it returns more than two values.
 - Data hooks are reusable: no component-specific formatting inside them. Shape for a specific
   screen in a separate hook if needed.

@@ -344,7 +344,7 @@ By day 29 you can paste a job, tailor it and copy the bullets from a real UI, wi
 - **Python:** Query parameters for sorting and filtering, and pagination with `limit` and `offset`.
 - **AI:** Model failures are part of the UX: design the loading, retry and "couldn't parse this post" states.
 
-- [ ] Done when a pasted post shows up in the list.
+- [x] Done when a pasted post shows up in the list.
 
 ### Day 28 · Tailor screen
 

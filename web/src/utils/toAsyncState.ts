@@ -1,7 +1,11 @@
+import type { UseQueryResult } from '@tanstack/react-query'
 import type { AsyncState } from '@/types/asyncState'
+import { errorMessage } from './errorMessage'
 
-export function toAsyncState<T>(data: T | null, error: string | null): AsyncState<T> {
-  if (data !== null) return { status: 'success', data }
-  if (error !== null) return { status: 'error', message: error }
+export function toAsyncState<T>(query: UseQueryResult<T>): AsyncState<T> {
+  if (query.data !== undefined) return { status: 'success', data: query.data }
+  if (query.isError && !query.isFetching) {
+    return { status: 'error', message: errorMessage(query.error) }
+  }
   return { status: 'loading' }
 }
