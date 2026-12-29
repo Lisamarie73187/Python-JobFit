@@ -9,3 +9,7 @@ export async function listJobs(query: JobListQuery = {}): Promise<JobPage> {
 export async function parseJob(text: string): Promise<SavedJob> {
   return unwrap(await client.POST('/parse', { body: { text } }))
 }
+
+export async function getJob(id: number): Promise<SavedJob> {
+  return unwrap(await client.GET('/jobs/{job_id}', { params: { path: { job_id: id } } }))
+}

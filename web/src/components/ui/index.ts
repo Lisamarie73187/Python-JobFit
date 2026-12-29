@@ -17,6 +17,8 @@ export { HorizontalContainer, type HorizontalContainerProps } from './layout/Hor
 export { List, type ListProps } from './layout/List'
 export { ListItem, type ListItemProps } from './layout/ListItem'
 export { VerticalContainer, type VerticalContainerProps } from './layout/VerticalContainer'
+export { Link, type LinkProps, type LinkVariant } from './navigation/Link'
 export { Card, type CardProps } from './surfaces/Card'
+export { Disclosure, type DisclosureProps } from './surfaces/Disclosure'
 export { Heading, type HeadingProps } from './text/Heading'
 export { Text, type TextProps } from './text/Text'

@@ -25,3 +25,7 @@ export function unwrap<T>({ data, error, response }: ApiResult<T>): T {
   }
   return data
 }
+
+export function isClientError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500
+}

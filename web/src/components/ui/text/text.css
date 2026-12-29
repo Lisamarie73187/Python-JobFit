@@ -18,6 +18,11 @@
 .text--tone-danger { color: var(--color-danger); }
 .text--tone-warning { color: var(--color-warning); }
 
+.text--preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .heading {
   margin: 0;
   font-weight: var(--font-weight-bold);

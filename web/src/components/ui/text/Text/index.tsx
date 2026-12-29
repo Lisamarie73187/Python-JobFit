@@ -8,14 +8,22 @@ export interface TextProps {
   size?: FontSize
   weight?: FontWeight
   tone?: TextTone
+  preserveLines?: boolean
 }
 
-export function Text({ children, size = 'md', weight = 'regular', tone = 'default' }: TextProps) {
+export function Text({
+  children,
+  size = 'md',
+  weight = 'regular',
+  tone = 'default',
+  preserveLines = false,
+}: TextProps) {
   const className = classNames(
     'text',
     `text--size-${size}`,
     `text--weight-${weight}`,
     `text--tone-${tone}`,
+    preserveLines && 'text--preserve-lines',
   )
   return <p className={className}>{children}</p>
 }

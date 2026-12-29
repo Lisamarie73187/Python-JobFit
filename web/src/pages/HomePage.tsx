@@ -1,5 +1,5 @@
-import { Home } from '@/components/Home'
+import { Jobs } from '@/components/Jobs'
 
 export function HomePage() {
-  return <Home />
+  return <Jobs />
 }

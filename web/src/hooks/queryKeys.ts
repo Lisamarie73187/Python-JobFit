@@ -4,4 +4,5 @@ export const queryKeys = {
   health: ['health'],
   jobs: ['jobs'],
   jobList: (sort: JobSort) => ['jobs', 'list', sort],
+  job: (id: number | null) => ['jobs', 'detail', id],
 } as const

@@ -1,0 +1,21 @@
+.disclosure {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.disclosure__summary {
+  cursor: pointer;
+  padding: var(--space-sm) var(--space-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.disclosure__summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
+}
+
+.disclosure__body {
+  padding: 0 var(--space-md) var(--space-md);
+}
