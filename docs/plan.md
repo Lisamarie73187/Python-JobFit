@@ -352,7 +352,7 @@ By day 29 you can paste a job, tailor it and copy the bullets from a real UI, wi
 - **Python:** Nested response models shaped for the view, so the front end doesn't reshape data.
 - **AI:** Human-in-the-loop design: you review every AI change and can always see where it came from.
 
-- [ ] Done when you can copy a tailored bullet into your resume.
+- [x] Done when you can copy a tailored bullet into your resume.
 
 ### Day 29 · Stream the suggestions
 

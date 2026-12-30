@@ -1,0 +1,11 @@
+.mark--added {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.mark--removed {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}

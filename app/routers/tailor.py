@@ -17,7 +17,8 @@ router = APIRouter(
 
 
 @router.post("/tailor", response_model=DiffedTailorResult)
-def tailor(request: TailorRequest, conn: DbConn):
+def tailor(request: TailorRequest, conn: DbConn) -> DiffedTailorResult:
+    """Tailor the profile's best-matching bullets to one saved job."""
     job = get_job(conn, request.job_id)
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")

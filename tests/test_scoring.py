@@ -1,10 +1,11 @@
-from app.models import DiffedSuggestion, Flag
+from app.models import DiffedSuggestion, Flag, SourceRole
 from evals.scoring import Score, is_truthful, is_useful, pct, score, summary_lines, words
 
 
 def make(original: str, suggested: str, flags: list[Flag] | None = None) -> DiffedSuggestion:
     return DiffedSuggestion(
         source_id="demo-1",
+        source_role=SourceRole(company="Demo", title="Engineer"),
         original=original,
         suggested=suggested,
         reason="",

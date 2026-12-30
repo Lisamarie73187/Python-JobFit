@@ -8,6 +8,7 @@ from app.models import (
     DiffedTailorResult,
     Profile,
     SavedJob,
+    SourceRole,
     Suggestion,
     TailorResult,
 )
@@ -46,17 +47,26 @@ def tailor_bullets(job: SavedJob, bullets: list[Bullet], conn: sqlite3.Connectio
     return result
 
 
+def roles_by_bullet(profile: Profile) -> dict[str, SourceRole]:
+    """Map each bullet id to the role it sits under."""
+    return {
+        b.id: SourceRole(company=r.company, title=r.title) for r in profile.roles for b in r.bullets
+    }
+
+
 def add_diffs(
     suggestions: list[Suggestion], bullets: list[Bullet], job: SavedJob, profile: Profile
 ) -> list[DiffedSuggestion]:
     """Attach a diff and rule flags to each suggestion, computed against the real bullet text."""
     text_by_id = {b.id: b.text for b in bullets}
+    roles = roles_by_bullet(profile)
     diffed = []
     for s in suggestions:
         original = text_by_id[s.source_id]
         diffed.append(
             DiffedSuggestion(
                 source_id=s.source_id,
+                source_role=roles[s.source_id],
                 original=original,
                 suggested=s.suggested,
                 reason=s.reason,

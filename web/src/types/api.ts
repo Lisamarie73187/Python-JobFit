@@ -10,3 +10,8 @@ export type SalaryRange = Schemas['SalaryRange']
 
 export type JobListQuery = NonNullable<paths['/jobs']['get']['parameters']['query']>
 export type JobSort = NonNullable<JobListQuery['sort']>
+
+export type TailorResult = Schemas['DiffedTailorResult']
+export type Suggestion = Schemas['DiffedSuggestion']
+export type DiffSegment = Schemas['DiffSegment']
+export type Flag = Schemas['Flag']

@@ -151,9 +151,17 @@ class JudgeVerdict(BaseModel):
         return self
 
 
+class SourceRole(BaseModel):
+    """The profile role a suggestion's bullet belongs to."""
+
+    company: str
+    title: str
+
+
 class DiffedSuggestion(Suggestion):
     """A Suggestion plus the word-level diff and rule flags our own code computed."""
 
+    source_role: SourceRole
     diff: list[DiffSegment]
     flags: list[Flag] = Field(default_factory=list)
 

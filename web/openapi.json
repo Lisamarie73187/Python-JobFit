@@ -265,6 +265,7 @@
           "tailor"
         ],
         "summary": "Tailor",
+        "description": "Tailor the profile's best-matching bullets to one saved job.",
         "operationId": "tailor_tailor_post",
         "requestBody": {
           "content": {
@@ -422,6 +423,9 @@
             "type": "string",
             "title": "Reason"
           },
+          "source_role": {
+            "$ref": "#/components/schemas/SourceRole"
+          },
           "diff": {
             "items": {
               "$ref": "#/components/schemas/DiffSegment"
@@ -443,6 +447,7 @@
           "original",
           "suggested",
           "reason",
+          "source_role",
           "diff"
         ],
         "title": "DiffedSuggestion",
@@ -813,6 +818,25 @@
         ],
         "title": "Skill",
         "description": "A skill you really have, whether or not a bullet mentions it."
+      },
+      "SourceRole": {
+        "properties": {
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company",
+          "title"
+        ],
+        "title": "SourceRole",
+        "description": "The profile role a suggestion's bullet belongs to."
       },
       "TailorRequest": {
         "properties": {

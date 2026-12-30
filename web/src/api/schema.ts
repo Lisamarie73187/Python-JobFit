@@ -104,7 +104,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tailor */
+        /**
+         * Tailor
+         * @description Tailor the profile's best-matching bullets to one saved job.
+         */
         post: operations["tailor_tailor_post"];
         delete?: never;
         options?: never;
@@ -171,6 +174,7 @@ export interface components {
             suggested: string;
             /** Reason */
             reason: string;
+            source_role: components["schemas"]["SourceRole"];
             /** Diff */
             diff: components["schemas"]["DiffSegment"][];
             /** Flags */
@@ -325,6 +329,16 @@ export interface components {
             name: string;
             /** Category */
             category?: string | null;
+        };
+        /**
+         * SourceRole
+         * @description The profile role a suggestion's bullet belongs to.
+         */
+        SourceRole: {
+            /** Company */
+            company: string;
+            /** Title */
+            title: string;
         };
         /**
          * TailorRequest

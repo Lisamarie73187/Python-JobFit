@@ -33,6 +33,10 @@ def test_tailor_returns_only_verified_suggestions(client, conn, profile_path, mo
 
     assert response.status_code == 200
     assert [s["source_id"] for s in response.json()["suggestions"]] == ["test-1"]
+    assert response.json()["suggestions"][0]["source_role"] == {
+        "company": "Test Co",
+        "title": "Engineer",
+    }
     assert "test-1" in sent[0]
 
 

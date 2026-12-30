@@ -1,4 +1,5 @@
 import { JobMeta } from '@/components/JobMeta'
+import { Tailor } from '@/components/Tailor'
 import { Heading, VerticalContainer } from '@/components/ui'
 import type { SavedJob } from '@/types/api'
 import { OriginalPost } from '../OriginalPost'
@@ -17,6 +18,7 @@ export function JobDetailView({ job }: JobDetailViewProps) {
       </VerticalContainer>
       <RequirementList title="Must-haves" items={job.must_haves} />
       <RequirementList title="Nice-to-haves" items={job.nice_to_haves} />
+      <Tailor jobId={job.id} />
       <OriginalPost text={job.raw_text} />
     </VerticalContainer>
   )
