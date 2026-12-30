@@ -29,6 +29,6 @@
   line-height: var(--line-height-tight);
 }
 
-.heading--1 { font-size: var(--font-size-xxl); }
-.heading--2 { font-size: var(--font-size-xl); }
-.heading--3 { font-size: var(--font-size-lg); }
+.heading--1 { font-size: var(--font-size-h1); }
+.heading--2 { font-size: var(--font-size-h2); }
+.heading--3 { font-size: var(--font-size-h3); }

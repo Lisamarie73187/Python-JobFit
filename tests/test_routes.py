@@ -100,3 +100,4 @@ def test_job_list_rejects_bad_query_params(client):
     assert client.get("/jobs", params={"limit": 101}).status_code == 422
     assert client.get("/jobs", params={"offset": -1}).status_code == 422
     assert client.get("/jobs", params={"offset": 10**20}).status_code == 422
+    assert client.get("/jobs", params={"q": "x" * 101}).status_code == 422

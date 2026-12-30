@@ -1,19 +1,14 @@
-import { routes } from '@/utils/routes'
 import { Outlet } from 'react-router'
-import { Heading, Link, Text, VerticalContainer } from '@/components/ui'
-import { HealthStatus } from './HealthStatus'
+import { AppSidebar } from '@/components/AppSidebar'
+import { AppShell, MainContent } from '@/components/ui'
 
 export function AppLayout() {
   return (
-    <VerticalContainer gap="md" padding="xl">
-      <Heading level={1}>
-        <Link to={routes.home} variant="plain">
-          JobFit
-        </Link>
-      </Heading>
-      <Text tone="muted">Tailor your real resume bullets to each job, with nothing made up.</Text>
-      <HealthStatus />
-      <Outlet />
-    </VerticalContainer>
+    <AppShell>
+      <AppSidebar />
+      <MainContent>
+        <Outlet />
+      </MainContent>
+    </AppShell>
   )
 }

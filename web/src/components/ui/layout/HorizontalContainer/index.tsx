@@ -9,6 +9,7 @@ export interface HorizontalContainerProps {
   padding?: Space
   align?: Align
   justify?: Justify
+  noWrap?: boolean
 }
 
 export function HorizontalContainer({
@@ -17,9 +18,10 @@ export function HorizontalContainer({
   padding,
   align = 'center',
   justify = 'start',
+  noWrap = false,
 }: HorizontalContainerProps) {
   return (
-    <div className={layoutClassName('horizontal', { gap, padding, align, justify })}>
+    <div className={layoutClassName('horizontal', { gap, padding, align, justify, noWrap })}>
       {children}
     </div>
   )

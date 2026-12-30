@@ -130,16 +130,35 @@ def get_job(conn: sqlite3.Connection, job_id: int) -> SavedJob | None:
     return _row_to_job(row) if row else None
 
 
+def _search_filter(search: str) -> tuple[str, tuple[str, ...]]:
+    """A WHERE clause matching title or company, and its ? values. Empty search matches all."""
+    term = search.strip()
+    if not term:
+        return "", ()
+    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped}%"
+    return "WHERE title LIKE ? ESCAPE '\\' OR company LIKE ? ESCAPE '\\'", (pattern, pattern)
+
+
 def list_jobs(
-    conn: sqlite3.Connection, sort: JobSort = "newest", limit: int = 20, offset: int = 0
+    conn: sqlite3.Connection,
+    sort: JobSort = "newest",
+    limit: int = 20,
+    offset: int = 0,
+    search: str = "",
 ) -> list[JobSummary]:
-    """Return one page of saved job summaries, in the given order."""
-    sql = f"SELECT {SELECT_SUMMARY_COLUMNS} FROM jobs ORDER BY {ORDER_BY[sort]} LIMIT ? OFFSET ?"
-    rows = conn.execute(sql, (limit, offset)).fetchall()
+    """Return one page of saved job summaries, in the given order, optionally filtered."""
+    where, values = _search_filter(search)
+    sql = (
+        f"SELECT {SELECT_SUMMARY_COLUMNS} FROM jobs {where} "
+        f"ORDER BY {ORDER_BY[sort]} LIMIT ? OFFSET ?"
+    )
+    rows = conn.execute(sql, (*values, limit, offset)).fetchall()
     return [_row_to_summary(row) for row in rows]
 
 
-def count_jobs(conn: sqlite3.Connection) -> int:
-    """How many jobs are saved in total."""
-    count: int = conn.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+def count_jobs(conn: sqlite3.Connection, search: str = "") -> int:
+    """How many saved jobs match the search, or how many there are in total."""
+    where, values = _search_filter(search)
+    count: int = conn.execute(f"SELECT COUNT(*) FROM jobs {where}", values).fetchone()[0]
     return count

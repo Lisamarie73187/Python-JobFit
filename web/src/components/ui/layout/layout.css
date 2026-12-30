@@ -32,3 +32,7 @@
 .layout--justify-center { justify-content: center; }
 .layout--justify-end { justify-content: flex-end; }
 .layout--justify-between { justify-content: space-between; }
+
+.layout--no-wrap { flex-wrap: nowrap; }
+
+.layout--no-wrap > * { min-width: 0; }

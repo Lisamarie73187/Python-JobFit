@@ -5,6 +5,13 @@
   box-shadow: var(--shadow-sm);
 }
 
+.card--tinted {
+  background: var(--color-primary-light);
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
 .card--pad-xs { padding: var(--space-xs); }
 .card--pad-sm { padding: var(--space-sm); }
 .card--pad-md { padding: var(--space-md); }

@@ -72,7 +72,7 @@
           "jobs"
         ],
         "summary": "Jobs",
-        "description": "One page of saved jobs, plus how many there are in total.",
+        "description": "One page of saved jobs, plus how many match. q filters by title or company.",
         "operationId": "jobs_jobs_get",
         "parameters": [
           {
@@ -111,6 +111,17 @@
               "minimum": 0,
               "default": 0,
               "title": "Offset"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
             }
           }
         ],
@@ -179,6 +190,71 @@
               }
             },
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}/match": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Job Match",
+        "description": "Which of a job's requirements your profile covers. Free: no Claude call.",
+        "operationId": "job_match_jobs__job_id__match_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobMatch"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
           },
           "422": {
             "description": "Validation Error",
@@ -537,6 +613,23 @@
         ],
         "title": "HealthResponse"
       },
+      "JobMatch": {
+        "properties": {
+          "must_haves": {
+            "$ref": "#/components/schemas/RequirementGroup"
+          },
+          "nice_to_haves": {
+            "$ref": "#/components/schemas/RequirementGroup"
+          }
+        },
+        "type": "object",
+        "required": [
+          "must_haves",
+          "nice_to_haves"
+        ],
+        "title": "JobMatch",
+        "description": "What GET /jobs/{job_id}/match returns: how your profile covers a job's requirements."
+      },
       "JobPage": {
         "properties": {
           "items": {
@@ -557,7 +650,7 @@
           "total"
         ],
         "title": "JobPage",
-        "description": "One page of saved jobs, plus how many there are in total."
+        "description": "One page of saved jobs, plus how many match the request in total."
       },
       "JobSummary": {
         "properties": {
@@ -649,6 +742,63 @@
         "type": "object",
         "title": "Profile",
         "description": "Your master profile: the only source of facts about you."
+      },
+      "RequirementGroup": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementMatch"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "matched": {
+            "type": "integer",
+            "title": "Matched"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "matched",
+          "missing"
+        ],
+        "title": "RequirementGroup",
+        "description": "A list of requirements and how many matched, shaped for one card in the UI."
+      },
+      "RequirementMatch": {
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "matched": {
+            "type": "boolean",
+            "title": "Matched"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement",
+          "matched"
+        ],
+        "title": "RequirementMatch",
+        "description": "One job requirement and whether your profile covers it."
       },
       "Role": {
         "properties": {

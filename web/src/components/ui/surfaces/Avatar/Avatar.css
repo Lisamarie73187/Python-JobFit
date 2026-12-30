@@ -1,0 +1,24 @@
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.avatar--md {
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+}
+
+.avatar--lg {
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
+  font-size: var(--font-size-xl);
+}
+
+.avatar--teal { background: var(--color-primary-light); }
+.avatar--yellow { background: var(--color-accent-light); }

@@ -72,7 +72,7 @@ JobSort = Literal["newest", "oldest"]
 
 
 class JobPage(BaseModel):
-    """One page of saved jobs, plus how many there are in total."""
+    """One page of saved jobs, plus how many match the request in total."""
 
     items: list[JobSummary]
     total: int
@@ -176,6 +176,29 @@ class DiffedTailorResult(BaseModel):
     """What POST /tailor returns: Claude's suggestions plus our computed diffs."""
 
     suggestions: list[DiffedSuggestion]
+
+
+class RequirementMatch(BaseModel):
+    """One job requirement and whether your profile covers it."""
+
+    requirement: str
+    matched: bool
+    source_id: str | None = None
+
+
+class RequirementGroup(BaseModel):
+    """A list of requirements and how many matched, shaped for one card in the UI."""
+
+    items: list[RequirementMatch]
+    matched: int
+    missing: int
+
+
+class JobMatch(BaseModel):
+    """What GET /jobs/{job_id}/match returns: how your profile covers a job's requirements."""
+
+    must_haves: RequirementGroup
+    nice_to_haves: RequirementGroup
 
 
 class TailorRequest(BaseModel):

@@ -1,0 +1,12 @@
+.split-view {
+  display: grid;
+  grid-template-columns: var(--list-pane-width) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-xl);
+}
+
+.split-view > :first-child {
+  padding-right: var(--space-xl);
+  border-right: var(--border-width) solid var(--color-border);
+  min-height: 100%;
+}

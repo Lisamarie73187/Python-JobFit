@@ -10,5 +10,5 @@ export interface JobDetailContentProps {
 
 export function JobDetailContent({ state, onRetry }: JobDetailContentProps) {
   if (state.status !== 'success') return <AsyncFallback state={state} onRetry={onRetry} />
-  return <JobDetailView job={state.data} />
+  return <JobDetailView key={state.data.id} job={state.data} />
 }

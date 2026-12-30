@@ -1,0 +1,12 @@
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--space-sm);
+}
+
+.meta-row > * + * {
+  margin-left: var(--space-md);
+  padding-left: var(--space-md);
+  border-left: var(--border-width) solid var(--color-border);
+}

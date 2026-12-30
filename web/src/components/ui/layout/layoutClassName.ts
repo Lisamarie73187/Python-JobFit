@@ -6,11 +6,12 @@ export interface LayoutOptions {
   padding?: Space
   align: Align
   justify: Justify
+  noWrap?: boolean
 }
 
 export function layoutClassName(
   direction: 'vertical' | 'horizontal',
-  { gap, padding, align, justify }: LayoutOptions,
+  { gap, padding, align, justify, noWrap = false }: LayoutOptions,
 ): string {
   return classNames(
     'layout',
@@ -19,5 +20,6 @@ export function layoutClassName(
     padding && `layout--pad-${padding}`,
     `layout--align-${align}`,
     `layout--justify-${justify}`,
+    noWrap && 'layout--no-wrap',
   )
 }

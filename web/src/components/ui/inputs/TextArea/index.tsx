@@ -1,3 +1,5 @@
+import { classNames } from '@/utils/classNames'
+import '../hiddenLabel.css'
 import './TextArea.css'
 
 export interface TextAreaProps {
@@ -8,6 +10,7 @@ export interface TextAreaProps {
   rows?: number
   maxLength?: number
   disabled?: boolean
+  hideLabel?: boolean
 }
 
 export function TextArea({
@@ -18,10 +21,12 @@ export function TextArea({
   rows = 8,
   maxLength,
   disabled = false,
+  hideLabel = false,
 }: TextAreaProps) {
+  const labelClassName = classNames('field__label', hideLabel && 'hidden-label')
   return (
     <label className="field">
-      <span className="field__label">{label}</span>
+      <span className={labelClassName}>{label}</span>
       <textarea
         className="textarea"
         value={value}

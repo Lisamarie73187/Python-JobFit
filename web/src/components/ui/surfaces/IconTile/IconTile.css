@@ -1,0 +1,11 @@
+.icon-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-tile-size);
+  height: var(--icon-tile-size);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  background: var(--color-accent);
+}

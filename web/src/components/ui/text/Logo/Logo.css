@@ -1,0 +1,10 @@
+.logo {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.logo__dot {
+  color: var(--color-accent);
+}

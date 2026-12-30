@@ -1,0 +1,32 @@
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text);
+}
+
+.select__field {
+  appearance: none;
+  padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.select__field:hover {
+  background: var(--color-neutral-bg);
+}
+
+.select__field:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.select .icon {
+  position: absolute;
+  right: var(--space-xs);
+  pointer-events: none;
+}

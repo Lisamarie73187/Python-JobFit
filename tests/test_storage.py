@@ -59,3 +59,22 @@ def test_count_jobs(conn):
     save_job(conn, make_job())
     save_job(conn, make_job())
     assert count_jobs(conn) == 2
+
+
+def test_search_matches_title_or_company_case_insensitively(conn):
+    react = save_job(conn, make_job(title="React Engineer", company="Acme"))
+    quo = save_job(conn, make_job(title="Designer", company="Quo"))
+    save_job(conn, make_job(title="Writer", company="Other"))
+
+    assert [j.id for j in list_jobs(conn, search="react")] == [react]
+    assert [j.id for j in list_jobs(conn, search=" QUO ")] == [quo]
+    assert count_jobs(conn, search="e") == 3
+    assert count_jobs(conn, search="nothing") == 0
+
+
+def test_search_treats_wildcards_as_plain_text(conn):
+    save_job(conn, make_job(title="Engineer"))
+    percent = save_job(conn, make_job(title="100% remote"))
+
+    assert [j.id for j in list_jobs(conn, search="%")] == [percent]
+    assert list_jobs(conn, search="_") == []

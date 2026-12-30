@@ -1,0 +1,31 @@
+.card-link {
+  display: block;
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.card-link:hover {
+  border-color: var(--color-primary);
+}
+
+.card-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.card-link--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.card-link .icon {
+  color: var(--color-text-muted);
+}

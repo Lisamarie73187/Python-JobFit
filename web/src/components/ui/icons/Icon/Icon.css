@@ -1,0 +1,23 @@
+.icon {
+  flex-shrink: 0;
+}
+
+.icon--sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.icon--md {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+.icon--lg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.icon--tone-muted { color: var(--color-text-muted); }
+.icon--tone-success { color: var(--color-success); }
+.icon--tone-warning { color: var(--color-warning); }
+.icon--tone-danger { color: var(--color-danger); }

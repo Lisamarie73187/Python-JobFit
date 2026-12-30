@@ -45,7 +45,7 @@ src/
 - The dev server runs on port 5180 (`vite.config.ts`, with `strictPort`). `CORS_ORIGINS` in
   `app/config.py` allows only that origin.
 - The `@/` alias (meaning `src/`) is set in both `vite.config.ts` and `tsconfig.app.json`.
-- `MAX_POST_CHARS` in `components/Jobs/ParseJobForm/constants.ts` matches `app/models.py`. The
+- `MAX_POST_CHARS` in `components/Workspace/ParseJobForm/constants.ts` matches `app/models.py`. The
   form counts like Python does: trimmed text, by code point (`codePointLength`), not `.length`.
 - `VITE_API_URL` in `web/.env.local` points the app at another API. Default:
   `http://127.0.0.1:8000`.

@@ -15,3 +15,7 @@ export type TailorResult = Schemas['DiffedTailorResult']
 export type Suggestion = Schemas['DiffedSuggestion']
 export type DiffSegment = Schemas['DiffSegment']
 export type Flag = Schemas['Flag']
+
+export type JobMatch = Schemas['JobMatch']
+export type RequirementGroup = Schemas['RequirementGroup']
+export type RequirementMatch = Schemas['RequirementMatch']

@@ -1,0 +1,21 @@
+.divided-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.divided-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+}
+
+.divided-list__item + .divided-list__item {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.divided-list__grow {
+  flex: 1;
+  min-width: 0;
+}

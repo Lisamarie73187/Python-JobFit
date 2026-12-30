@@ -30,7 +30,7 @@ export interface paths {
         };
         /**
          * Jobs
-         * @description One page of saved jobs, plus how many there are in total.
+         * @description One page of saved jobs, plus how many match. q filters by title or company.
          */
         get: operations["jobs_jobs_get"];
         put?: never;
@@ -53,6 +53,26 @@ export interface paths {
          * @description One saved job with its full parsed details.
          */
         get: operations["job_by_id_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/{job_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Job Match
+         * @description Which of a job's requirements your profile covers. Free: no Claude call.
+         */
+        get: operations["job_match_jobs__job_id__match_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -223,8 +243,16 @@ export interface components {
             status: "ok";
         };
         /**
+         * JobMatch
+         * @description What GET /jobs/{job_id}/match returns: how your profile covers a job's requirements.
+         */
+        JobMatch: {
+            must_haves: components["schemas"]["RequirementGroup"];
+            nice_to_haves: components["schemas"]["RequirementGroup"];
+        };
+        /**
          * JobPage
-         * @description One page of saved jobs, plus how many there are in total.
+         * @description One page of saved jobs, plus how many match the request in total.
          */
         JobPage: {
             /** Items */
@@ -268,6 +296,30 @@ export interface components {
             roles?: components["schemas"]["Role"][];
             /** Skills */
             skills?: components["schemas"]["Skill"][];
+        };
+        /**
+         * RequirementGroup
+         * @description A list of requirements and how many matched, shaped for one card in the UI.
+         */
+        RequirementGroup: {
+            /** Items */
+            items: components["schemas"]["RequirementMatch"][];
+            /** Matched */
+            matched: number;
+            /** Missing */
+            missing: number;
+        };
+        /**
+         * RequirementMatch
+         * @description One job requirement and whether your profile covers it.
+         */
+        RequirementMatch: {
+            /** Requirement */
+            requirement: string;
+            /** Matched */
+            matched: boolean;
+            /** Source Id */
+            source_id?: string | null;
         };
         /**
          * Role
@@ -427,6 +479,7 @@ export interface operations {
                 sort?: "newest" | "oldest";
                 limit?: number;
                 offset?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -490,6 +543,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_match_jobs__job_id__match_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobMatch"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

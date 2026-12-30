@@ -1,5 +1,5 @@
 import { client } from '@/api/client'
-import type { JobListQuery, JobPage, SavedJob } from '@/types/api'
+import type { JobListQuery, JobMatch, JobPage, SavedJob } from '@/types/api'
 import { unwrap } from '@/utils/apiError'
 
 export async function listJobs(query: JobListQuery = {}): Promise<JobPage> {
@@ -12,4 +12,8 @@ export async function parseJob(text: string): Promise<SavedJob> {
 
 export async function getJob(id: number): Promise<SavedJob> {
   return unwrap(await client.GET('/jobs/{job_id}', { params: { path: { job_id: id } } }))
+}
+
+export async function getJobMatch(id: number): Promise<JobMatch> {
+  return unwrap(await client.GET('/jobs/{job_id}/match', { params: { path: { job_id: id } } }))
 }
