@@ -1,14 +1,22 @@
+import asyncio
+import json
+import time
+
 import pytest
 
 from app import config
-from app.models import Flag, JobPost, Suggestion, TailorResult
-from app.services.storage import save_job
+from app.models import DiffedSuggestion, Flag, JobPost, Suggestion, TailorResult
+from app.services.llm import LLMError
+from app.services.profile import load_profile
+from app.services.storage import get_job, save_job
+from app.services.tailor import tailor_stream
 
 
 @pytest.fixture(autouse=True)
 def judge_finds_nothing(monkeypatch):
     """By default the fake judge approves every rewrite."""
     monkeypatch.setattr("app.services.tailor.judge_all", lambda pairs: [[] for _ in pairs])
+    monkeypatch.setattr("app.services.tailor.judge", lambda original, suggested: [])
 
 
 def sug(source_id: str) -> Suggestion:
@@ -190,3 +198,104 @@ def test_tailor_adds_judge_flags_after_rule_flags(client, conn, profile_path, mo
     ]
     # The judge must see the real bullet from the profile, not Claude's copy of it.
     assert judged == [("Built a React dashboard.", rewrite)]
+
+
+def collect(conn, profile_path, must_haves: list[str]) -> list[DiffedSuggestion]:
+    job = get_job(conn, saved_job(conn, must_haves))
+    assert job is not None
+    profile = load_profile(profile_path)
+
+    async def run() -> list[DiffedSuggestion]:
+        return [s async for s in tailor_stream(job, profile, conn)]
+
+    return asyncio.run(run())
+
+
+def test_stream_yields_judged_suggestions(conn, profile_path, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.tailor.complete_structured",
+        lambda *args: TailorResult(suggestions=[sug("test-1"), sug("made-up")]),
+    )
+    monkeypatch.setattr(
+        "app.services.tailor.judge",
+        lambda original, suggested: [Flag(kind="unsupported_claim", text="x")],
+    )
+
+    result = collect(conn, profile_path, ["React"])
+
+    assert [(s.source_id, [f.kind for f in s.flags]) for s in result] == [
+        ("test-1", ["unsupported_claim"])
+    ]
+
+
+def test_stream_yields_the_fastest_judged_suggestion_first(conn, profile_path, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.tailor.complete_structured",
+        lambda *args: TailorResult(suggestions=[sug("test-1"), sug("test-2")]),
+    )
+
+    def slow_for_test_1(original: str, suggested: str) -> list[Flag]:
+        if original.startswith("Built"):
+            time.sleep(0.2)
+        return []
+
+    monkeypatch.setattr("app.services.tailor.judge", slow_for_test_1)
+
+    result = collect(conn, profile_path, ["React"])
+
+    assert [s.source_id for s in result] == ["test-2", "test-1"]
+
+
+def test_stream_skips_claude_when_nothing_matches(conn, profile_path, monkeypatch):
+    def fail(*args):
+        raise AssertionError("Claude should not be called")
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fail)
+
+    assert collect(conn, profile_path, ["Rust"]) == []
+
+
+def read_events(body: str) -> list[tuple[str, dict]]:
+    events = []
+    for block in body.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        events.append((lines["event"], json.loads(lines["data"])))
+    return events
+
+
+def test_stream_route_sends_start_suggestions_then_done(client, conn, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+    monkeypatch.setattr(
+        "app.services.tailor.complete_structured",
+        lambda *args: TailorResult(suggestions=[sug("test-1")]),
+    )
+
+    response = client.post("/tailor/stream", json={"job_id": saved_job(conn, ["React"])})
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = read_events(response.text)
+    assert [name for name, _ in events] == ["start", "suggestion", "done"]
+    assert events[0][1] == {"total": 1}
+    assert events[1][1]["source_id"] == "test-1"
+    assert events[2][1] == {"count": 1}
+
+
+def test_stream_route_sends_an_error_event_when_claude_fails(
+    client, conn, profile_path, monkeypatch
+):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+
+    def fail(*args):
+        raise LLMError("Claude is down")
+
+    monkeypatch.setattr("app.services.tailor.complete_structured", fail)
+
+    response = client.post("/tailor/stream", json={"job_id": saved_job(conn, ["React"])})
+
+    assert read_events(response.text) == [("error", {"detail": "Claude is down"})]
+
+
+def test_stream_route_unknown_job_is_404(client, profile_path, monkeypatch):
+    monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
+    assert client.post("/tailor/stream", json={"job_id": 999}).status_code == 404

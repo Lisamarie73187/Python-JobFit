@@ -4,9 +4,9 @@ import type { Suggestion } from '@/types/api'
 
 export type TailorState =
   | { status: 'idle' }
-  | { status: 'tailoring' }
+  | { status: 'tailoring'; total: number | null; suggestions: Suggestion[] }
   | { status: 'done'; suggestions: Suggestion[] }
-  | { status: 'failed'; message: string }
+  | { status: 'failed'; message: string; suggestions: Suggestion[] }
 
 export interface DiffPart {
   key: string

@@ -360,7 +360,7 @@ By day 29 you can paste a job, tailor it and copy the bullets from a real UI, wi
 - **Python:** `StreamingResponse`, async generators, the server-sent events format.
 - **AI:** Streaming and perceived speed, and streaming structured output one item at a time.
 
-- [ ] Done when the first card appears before the rest are finished.
+- [x] Done when the first card appears before the rest are finished.
 
 ## Phase 8 · Days 30–33: Profile, fit, tracker and agent screens
 

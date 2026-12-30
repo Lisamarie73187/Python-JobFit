@@ -407,6 +407,78 @@
         }
       }
     },
+    "/tailor/stream": {
+      "post": {
+        "tags": [
+          "tailor"
+        ],
+        "summary": "Tailor Streamed",
+        "description": "Stream tailored suggestions as server-sent events, each as soon as it is judged.",
+        "operationId": "tailor_streamed_tailor_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TailorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailorStreamEvents"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -988,6 +1060,20 @@
         "title": "SourceRole",
         "description": "The profile role a suggestion's bullet belongs to."
       },
+      "TailorDoneEvent": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "title": "TailorDoneEvent",
+        "description": "Last stream event when every suggestion was sent."
+      },
       "TailorRequest": {
         "properties": {
           "job_id": {
@@ -1003,6 +1089,45 @@
         ],
         "title": "TailorRequest",
         "description": "Body of POST /tailor."
+      },
+      "TailorStartEvent": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "TailorStartEvent",
+        "description": "First stream event: how many suggestions are coming."
+      },
+      "TailorStreamEvents": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/TailorStartEvent"
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/DiffedSuggestion"
+          },
+          "done": {
+            "$ref": "#/components/schemas/TailorDoneEvent"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "suggestion",
+          "done",
+          "error"
+        ],
+        "title": "TailorStreamEvents",
+        "description": "Documents the events POST /tailor/stream sends, so the front end gets their types."
       },
       "ValidationError": {
         "properties": {

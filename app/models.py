@@ -201,6 +201,27 @@ class JobMatch(BaseModel):
     nice_to_haves: RequirementGroup
 
 
+class TailorStartEvent(BaseModel):
+    """First stream event: how many suggestions are coming."""
+
+    total: int
+
+
+class TailorDoneEvent(BaseModel):
+    """Last stream event when every suggestion was sent."""
+
+    count: int
+
+
+class TailorStreamEvents(BaseModel):
+    """Documents the events POST /tailor/stream sends, so the front end gets their types."""
+
+    start: TailorStartEvent
+    suggestion: DiffedSuggestion
+    done: TailorDoneEvent
+    error: ErrorResponse
+
+
 class TailorRequest(BaseModel):
     """Body of POST /tailor."""
 

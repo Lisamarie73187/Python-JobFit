@@ -100,6 +100,8 @@ Data flows one way: service → hook → component.
   instead of passing refresh callbacks between components.
 - Hooks return our own `AsyncState` (built with `toAsyncState`), so components never import
   TanStack Query.
+- Exception: streamed responses (tailoring over server-sent events) don't fit TanStack Query.
+  Their hook keeps its own state with `useReducer` and cancels with an `AbortController`.
 - Mutations never retry on their own (`retry: false` in `api/queryClient.ts`): a retried parse
   or tailor is another paid Claude call.
 - Render loading and error with `AsyncFallback`. Each feature writes its own empty state.

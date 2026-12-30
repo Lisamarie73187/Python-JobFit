@@ -135,6 +135,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tailor/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tailor Streamed
+         * @description Stream tailored suggestions as server-sent events, each as soon as it is judged.
+         */
+        post: operations["tailor_streamed_tailor_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -393,12 +413,38 @@ export interface components {
             title: string;
         };
         /**
+         * TailorDoneEvent
+         * @description Last stream event when every suggestion was sent.
+         */
+        TailorDoneEvent: {
+            /** Count */
+            count: number;
+        };
+        /**
          * TailorRequest
          * @description Body of POST /tailor.
          */
         TailorRequest: {
             /** Job Id */
             job_id: number;
+        };
+        /**
+         * TailorStartEvent
+         * @description First stream event: how many suggestions are coming.
+         */
+        TailorStartEvent: {
+            /** Total */
+            total: number;
+        };
+        /**
+         * TailorStreamEvents
+         * @description Documents the events POST /tailor/stream sends, so the front end gets their types.
+         */
+        TailorStreamEvents: {
+            start: components["schemas"]["TailorStartEvent"];
+            suggestion: components["schemas"]["DiffedSuggestion"];
+            done: components["schemas"]["TailorDoneEvent"];
+            error: components["schemas"]["ErrorResponse"];
         };
         /** ValidationError */
         ValidationError: {
@@ -674,6 +720,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiffedTailorResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tailor_streamed_tailor_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailorRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailorStreamEvents"];
                 };
             };
             /** @description Not Found */

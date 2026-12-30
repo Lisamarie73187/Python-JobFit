@@ -1,8 +1,8 @@
-import { type UseMutationResult, useMutation } from '@tanstack/react-query'
-import { tailorJob } from '@/services/tailor'
-import type { TailorResult } from '@/types/api'
+import { useEffect, useReducer, useRef } from 'react'
+import { streamTailor } from '@/services/tailor'
 import { errorMessage } from '@/utils/errorMessage'
 import { BUTTON_LABELS, TAILOR_ERRORS } from './constants'
+import { tailorReducer } from './tailorReducer'
 import type { TailorState } from './types'
 
 interface UseTailorResult {
@@ -12,27 +12,35 @@ interface UseTailorResult {
   tailor: () => void
 }
 
-function toTailorState(mutation: UseMutationResult<TailorResult, Error, number>): TailorState {
-  if (mutation.isPending) return { status: 'tailoring' }
-  if (mutation.isError) {
-    return { status: 'failed', message: errorMessage(mutation.error, TAILOR_ERRORS) }
-  }
-  if (mutation.isSuccess) return { status: 'done', suggestions: mutation.data.suggestions }
-  return { status: 'idle' }
-}
-
 export function useTailor(jobId: number): UseTailorResult {
-  const mutation = useMutation({ mutationFn: tailorJob })
-  const state = toTailorState(mutation)
+  const [state, dispatch] = useReducer(tailorReducer, { status: 'idle' })
+  const controller = useRef<AbortController | null>(null)
+  const isTailoring = state.status === 'tailoring'
+
+  useEffect(() => () => controller.current?.abort(), [])
 
   function tailor(): void {
-    if (!mutation.isPending) mutation.mutate(jobId)
+    if (isTailoring) return
+    const current = new AbortController()
+    controller.current = current
+    dispatch({ type: 'begin' })
+    streamTailor(
+      jobId,
+      (event) => {
+        if (!current.signal.aborted) dispatch(event)
+      },
+      current.signal,
+    ).then(
+      () => {
+        if (!current.signal.aborted) dispatch({ type: 'ended' })
+      },
+      (error: unknown) => {
+        if (!current.signal.aborted) {
+          dispatch({ type: 'fail', message: errorMessage(error, TAILOR_ERRORS) })
+        }
+      },
+    )
   }
 
-  return {
-    state,
-    isTailoring: mutation.isPending,
-    buttonLabel: BUTTON_LABELS[state.status],
-    tailor,
-  }
+  return { state, isTailoring, buttonLabel: BUTTON_LABELS[state.status], tailor }
 }

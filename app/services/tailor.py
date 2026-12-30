@@ -1,23 +1,29 @@
+import asyncio
 import logging
 import sqlite3
+from collections.abc import AsyncIterator
 
 from app import config
 from app.models import (
     Bullet,
     DiffedSuggestion,
     DiffedTailorResult,
+    ErrorResponse,
     Profile,
     SavedJob,
     SourceRole,
     Suggestion,
+    TailorDoneEvent,
     TailorResult,
+    TailorStartEvent,
 )
 from app.services.cache import get_cached, make_cache_key, put_cached
 from app.services.checker import check, drop_unknown_sources
 from app.services.diff import make_diff
-from app.services.judge import judge_all
-from app.services.llm import complete_structured
+from app.services.judge import judge, judge_all
+from app.services.llm import LLMError, complete_structured
 from app.services.retrieval import select_bullets
+from app.services.sse import sse
 
 logger = logging.getLogger(__name__)
 
@@ -95,3 +101,53 @@ def tailor_job(job: SavedJob, profile: Profile, conn: sqlite3.Connection) -> Dif
     kept = drop_unknown_sources(result.suggestions, bullets)
     diffed = add_diffs(kept, bullets, job, profile)
     return DiffedTailorResult(suggestions=add_judge_flags(diffed))
+
+
+async def prepare_suggestions(
+    job: SavedJob, profile: Profile, conn: sqlite3.Connection
+) -> list[DiffedSuggestion]:
+    """Pick bullets, get Claude's rewrites (cached), drop unknown sources and add diffs."""
+    bullets = select_bullets(job, profile)
+    if not bullets:
+        return []
+    result = await asyncio.to_thread(tailor_bullets, job, bullets, conn)
+    kept = drop_unknown_sources(result.suggestions, bullets)
+    return add_diffs(kept, bullets, job, profile)
+
+
+async def judge_as_completed(
+    diffed: list[DiffedSuggestion],
+) -> AsyncIterator[DiffedSuggestion]:
+    """Judge every suggestion at once and yield each one as soon as its check finishes."""
+
+    async def checked(s: DiffedSuggestion) -> DiffedSuggestion:
+        found = await asyncio.to_thread(judge, s.original, s.suggested)
+        return s.model_copy(update={"flags": s.flags + found})
+
+    for next_done in asyncio.as_completed([checked(s) for s in diffed]):
+        yield await next_done
+
+
+async def tailor_stream(
+    job: SavedJob, profile: Profile, conn: sqlite3.Connection
+) -> AsyncIterator[DiffedSuggestion]:
+    """Yield each tailored suggestion as soon as its judge check finishes."""
+    diffed = await prepare_suggestions(job, profile, conn)
+    async for s in judge_as_completed(diffed):
+        yield s
+
+
+async def tailor_events(
+    job: SavedJob, profile: Profile, conn: sqlite3.Connection
+) -> AsyncIterator[str]:
+    """The SSE text for POST /tailor/stream: start, one suggestion per card, then done."""
+    try:
+        diffed = await prepare_suggestions(job, profile, conn)
+    except LLMError as e:
+        logger.warning("tailor stream failed: %s", e)
+        yield sse("error", ErrorResponse(detail=str(e)))
+        return
+    yield sse("start", TailorStartEvent(total=len(diffed)))
+    async for s in judge_as_completed(diffed):
+        yield sse("suggestion", s)
+    yield sse("done", TailorDoneEvent(count=len(diffed)))

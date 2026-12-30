@@ -10,6 +10,8 @@ export const TAILOR_ERRORS: StatusMessages = {
   502: "Claude didn't answer. Try again.",
 }
 
+export const STREAM_ENDED_EARLY = 'The connection closed before every bullet arrived.'
+
 export const BUTTON_LABELS: Record<TailorState['status'], string> = {
   idle: 'Tailor my bullets',
   tailoring: 'Tailoring…',
