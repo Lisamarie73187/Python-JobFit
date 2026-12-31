@@ -19,6 +19,8 @@ PROMPTS_DIR = APP_DIR / "prompts"
 CORS_ORIGINS = ["http://localhost:5180"]
 
 MODEL = "claude-haiku-5-5"
+TAILOR_PROMPT = "tailor.md"
+TAILOR_PROMPTS = {"v1": "tailor_v1.md", "v2": "tailor.md"}
 
 # Dollars per million tokens for MODEL (prompts up to 100K tokens). Update these if MODEL changes.
 INPUT_USD_PER_MTOK = 0.10

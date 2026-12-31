@@ -29,7 +29,8 @@ logger = logging.getLogger(__name__)
 
 
 def load_tailor_prompt() -> str:
-    return (config.PROMPTS_DIR / "tailor.md").read_text()
+    """The tailor's system prompt, from the file named by config.TAILOR_PROMPT."""
+    return (config.PROMPTS_DIR / config.TAILOR_PROMPT).read_text()
 
 
 def build_user_message(job: SavedJob, bullets: list[Bullet]) -> str:

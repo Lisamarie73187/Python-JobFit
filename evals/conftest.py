@@ -14,13 +14,26 @@ from evals.scoring import score, summary_lines
 RUNS_DIR = Path(__file__).parent / "runs"
 
 
-def save_run(results: dict[str, DiffedTailorResult]) -> Path:
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add --prompt to `pytest evals` to pick the tailor prompt."""
+    parser.addoption("--prompt", choices=sorted(config.TAILOR_PROMPTS), default="v1")
+
+
+@pytest.fixture(autouse=True)
+def tailor_prompt(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Point the tailor at the chosen prompt for each eval."""
+    version = request.config.getoption("--prompt")
+    monkeypatch.setattr(config, "TAILOR_PROMPT", config.TAILOR_PROMPTS[version])
+
+
+def save_run(results: dict[str, DiffedTailorResult], version: str) -> Path:
     """Write every rewrite and its flags to evals/runs/, so a run can be read later for free."""
-    prompt = (config.PROMPTS_DIR / "tailor.md").read_text()
+    prompt = (config.PROMPTS_DIR / config.TAILOR_PROMPTS[version]).read_text()
     run_at = datetime.now(UTC).isoformat(timespec="seconds")
     run = {
         "run_at": run_at,
         "model": config.MODEL,
+        "prompt_version": version,
         "tailor_prompt_sha": hashlib.sha256(prompt.encode()).hexdigest()[:12],
         "jobs": {name: r.model_dump() for name, r in results.items()},
     }
@@ -29,6 +42,7 @@ def save_run(results: dict[str, DiffedTailorResult]) -> Path:
     path = RUNS_DIR / f"{run_at.replace(':', '-')}.json"
     path.write_text(text)
     (RUNS_DIR / "latest.json").write_text(text)
+    (RUNS_DIR / f"latest-{version}.json").write_text(text)
     return path
 
 
@@ -40,4 +54,6 @@ def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
     for line in summary_lines({name: score(r.suggestions) for name, r in RESULTS.items()}):
         terminalreporter.write_line(line)
     if RESULTS:
-        terminalreporter.write_line(f"\nDetails saved to {save_run(RESULTS)}")
+        terminalreporter.write_line(
+            f"\nDetails saved to {save_run(RESULTS, terminalreporter.config.getoption('--prompt'))}"
+        )

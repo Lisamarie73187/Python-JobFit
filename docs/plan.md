@@ -246,7 +246,7 @@ By day 17 you can measure how often the tailor invents something, and work that 
 - **Python:** Command-line arguments with `argparse` or typer to pick the prompt version.
 - **AI:** Regression testing for prompts, and the trade-off between strict rules and useful rewrites.
 
-- [ ] Done when you can show the scores for v1 and v2 side by side.
+- [x] Done when you can show the scores for v1 and v2 side by side.
 
 ## Phase 5 · Days 18–21: Fit score with embeddings
 

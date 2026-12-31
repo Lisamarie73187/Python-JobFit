@@ -9,7 +9,7 @@ from app.models import DiffedSuggestion, Flag, JobPost, Suggestion, TailorResult
 from app.services.llm import LLMError
 from app.services.profile import load_profile
 from app.services.storage import get_job, save_job
-from app.services.tailor import tailor_stream
+from app.services.tailor import load_tailor_prompt, tailor_stream
 
 
 @pytest.fixture(autouse=True)
@@ -299,3 +299,13 @@ def test_stream_route_sends_an_error_event_when_claude_fails(
 def test_stream_route_unknown_job_is_404(client, profile_path, monkeypatch):
     monkeypatch.setattr(config, "PROFILE_PATH", profile_path)
     assert client.post("/tailor/stream", json={"job_id": 999}).status_code == 404
+
+
+def test_every_eval_prompt_version_has_a_file() -> None:
+    for name in config.TAILOR_PROMPTS.values():
+        assert (config.PROMPTS_DIR / name).is_file(), name
+
+
+def test_tailor_reads_the_prompt_config_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "TAILOR_PROMPT", config.TAILOR_PROMPTS["v2"])
+    assert "do not borrow the job's words" in load_tailor_prompt()
